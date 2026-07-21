@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page Not Found — Stackly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { padding-top: 0 !important; }
+</style>
+</head>
+<body>
+  <!-- PAGE LOADER -->
+  <div id="page-loader" style="
+    position:fixed; inset:0; z-index:99999;
+    background:#0A0A0A;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:28px;
+    transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1);
+  ">
+    <!-- Logo / Brand -->
+    <div style="display:flex; flex-direction:column; align-items:center; gap:16px;">
+      <div style="font-family:'Fraunces',serif; font-size:36px; color:#FAFAFA; letter-spacing:-0.02em; opacity:0; animation: loaderFadeUp 0.7s 0.2s cubic-bezier(0.16,1,0.3,1) forwards;">Stackly</div>
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:#A1A1AA; opacity:0; animation: loaderFadeUp 0.7s 0.45s cubic-bezier(0.16,1,0.3,1) forwards;">Operational Strategy</div>
+    </div>
+    <!-- Animated bar -->
+    <div style="width:160px; height:1px; background:#262626; position:relative; overflow:hidden; opacity:0; animation: loaderFadeUp 0.5s 0.6s cubic-bezier(0.16,1,0.3,1) forwards;">
+      <div style="position:absolute; top:0; left:-100%; height:100%; width:100%; background:linear-gradient(90deg, transparent, #DC2626, transparent); animation: loaderSlide 1.2s 0.7s ease-in-out infinite;"></div>
+    </div>
+  </div>
+  <style>
+    @keyframes loaderFadeUp {
+      from { opacity:0; transform:translateY(12px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes loaderSlide {
+      0%   { left:-100%; }
+      100% { left:100%; }
+    }
+    .loader-hide {
+      opacity: 0 !important;
+      transform: scale(1.04) !important;
+      pointer-events: none;
+    }
+  </style>
+  <script src="loader.js"></script>
+
+<main>
+  <section class="error-shell reveal" style="background-image: linear-gradient(rgba(10, 10, 10, 0.8), rgba(10, 10, 10, 0.95)), url('assets/images/consulting_hero.webp'); background-size: cover; background-position: center; min-height: 100vh; display: flex; align-items: center;">
+    <div class="wrap">
+      <div class="error-code">404</div>
+      <h1>This page has left the building.</h1>
+      <p>The page you're looking for doesn't exist, was moved, or the link is out of date. Try heading back, or return to the homepage.</p>
+      <div class="error-actions">
+        <button type="button" class="btn" onclick="goBack()">Go Back</button>
+        <a href="index.html" class="btn btn-ghost">Back to Home</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="validation.js"></script>
+
+<script src="cursor.js"></script>
+<script>
+    const els = document.querySelectorAll('.reveal');
+    let delayCounter = 0;
+    let resetTimer = null;
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ 
+        if(e.isIntersecting){ 
+          const delay = delayCounter * 150;
+          e.target.style.transitionDelay = '0ms';
+          setTimeout(() => {
+            e.target.classList.add('in'); 
+          }, delay);
+          io.unobserve(e.target);
+          delayCounter++;
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => { delayCounter = 0; }, 100);
+        } 
+      });
+    },{threshold:0.15});
+    els.forEach(el=>io.observe(el));
+</script>
+
+</body>
+</html>

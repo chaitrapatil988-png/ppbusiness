@@ -1,0 +1,2837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Dashboard — Stackly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dash-layout-body">
+  <!-- PAGE LOADER -->
+  <div id="page-loader" style="
+    position:fixed; inset:0; z-index:99999;
+    background:#0A0A0A;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:28px;
+    transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1);
+  ">
+    <!-- Logo / Brand -->
+    <div style="display:flex; flex-direction:column; align-items:center; gap:16px;">
+      <div style="font-family:'Fraunces',serif; font-size:36px; color:#FAFAFA; letter-spacing:-0.02em; opacity:0; animation: loaderFadeUp 0.7s 0.2s cubic-bezier(0.16,1,0.3,1) forwards;">Stackly</div>
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:#A1A1AA; opacity:0; animation: loaderFadeUp 0.7s 0.45s cubic-bezier(0.16,1,0.3,1) forwards;">Operational Strategy</div>
+    </div>
+    <!-- Animated bar -->
+    <div style="width:160px; height:1px; background:#262626; position:relative; overflow:hidden; opacity:0; animation: loaderFadeUp 0.5s 0.6s cubic-bezier(0.16,1,0.3,1) forwards;">
+      <div style="position:absolute; top:0; left:-100%; height:100%; width:100%; background:linear-gradient(90deg, transparent, #DC2626, transparent); animation: loaderSlide 1.2s 0.7s ease-in-out infinite;"></div>
+    </div>
+  </div>
+  <style>
+    @keyframes loaderFadeUp {
+      from { opacity:0; transform:translateY(12px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes loaderSlide {
+      0%   { left:-100%; }
+      100% { left:100%; }
+    }
+    .loader-hide {
+      opacity: 0 !important;
+      transform: scale(1.04) !important;
+      pointer-events: none;
+    }
+  </style>
+  <script src="loader.js"></script>
+
+<div class="dash-layout">
+  <!-- Sidebar -->
+  <aside class="dash-sidebar">
+    <div class="dash-sidebar-header">
+      <a href="index.html" class="brand"><img src="assets/images/stackly_logo.webp" alt="Stackly" style="height:68px; width:auto;"></a>
+    </div>
+    <nav class="dash-nav" id="sidebar-nav">
+      <!-- Client Sidebar Links -->
+      <a href="#tab-overview-client" class="nav-link active role-client-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        Overview
+      </a>
+      <a href="#tab-workstreams" class="nav-link role-client-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+        Workstreams
+      </a>
+      <a href="#tab-financial" class="nav-link role-client-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        Financial Impact
+      </a>
+      <a href="#tab-reports-client" class="nav-link role-client-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        Reports
+      </a>
+      <a href="#tab-roadmap" class="nav-link role-client-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+        Strategic Roadmap
+      </a>
+      <a href="#tab-risks" class="nav-link role-client-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        Risks & Issues Log
+      </a>
+      <a href="#tab-messages" class="nav-link role-client-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        Team Messaging
+      </a>
+
+      <!-- Consultant Sidebar Links -->
+      <a href="#tab-overview-consultant" class="nav-link role-consultant-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        Overview
+      </a>
+      <a href="#tab-tasks" class="nav-link role-consultant-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+        My Tasks
+      </a>
+      <a href="#tab-hours" class="nav-link role-consultant-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        Hours Logger
+      </a>
+      <a href="#tab-analytics" class="nav-link role-consultant-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        Client Analytics
+      </a>
+      <a href="#tab-reports-consultant" class="nav-link role-consultant-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        Internal Reports
+      </a>
+      <a href="#tab-expenses" class="nav-link role-consultant-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+        Expense Tracker
+      </a>
+      <a href="#tab-schedule" class="nav-link role-consultant-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        Team Schedule
+      </a>
+      <a href="#tab-discussion" class="nav-link role-consultant-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        Discussion Board
+      </a>
+
+      <!-- Admin Sidebar Links -->
+      <a href="#tab-overview-admin" class="nav-link role-admin-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        Overview
+      </a>
+      <a href="#tab-users" class="nav-link role-admin-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        User Management
+      </a>
+      <a href="#tab-settings" class="nav-link role-admin-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        System Settings
+      </a>
+      <a href="#tab-console" class="nav-link role-admin-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        Live Console
+      </a>
+      <a href="#tab-reports-admin" class="nav-link role-admin-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        Security Audits
+      </a>
+      <a href="#tab-api-panel" class="nav-link role-admin-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+        API Integrations
+      </a>
+      <a href="#tab-nodes" class="nav-link role-admin-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+        Server Nodes
+      </a>
+      <a href="#tab-database" class="nav-link role-admin-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"></path></svg>
+        Database Performance
+      </a>
+    </nav>
+    <!-- Sidebar footer: Back to Home + Log Out (visible on mobile drawer) -->
+    <div class="dash-sidebar-footer">
+      <div class="dash-sidebar-divider"></div>
+      <a href="index.html" class="nav-link dash-sidebar-action">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        Back to Home
+      </a>
+      <a href="#" onclick="logOut(); return false;" class="nav-link dash-sidebar-action dash-sidebar-logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Log Out
+      </a>
+    </div>
+  </aside>
+  <!-- Dashboard Sidebar Overlay -->
+  <div class="mobile-drawer-overlay" id="dashOverlay" onclick="toggleDashSidebar()"></div>
+
+  <!-- Main Content -->
+  <div class="dash-main">
+    <header class="dash-header">
+      <!-- Left side: mobile logo + project info -->
+      <div class="dash-header-left">
+        <a href="index.html" class="dash-header-logo">
+          <img src="assets/images/stackly_logo.webp" alt="Stackly" style="height:56px; width:auto;">
+        </a>
+        <div class="dash-header-project">
+          <h2 id="header-project" style="font-size: 18px; margin:0; font-weight: 500;">Corrigan Health Group</h2>
+          <span id="header-subtitle" style="font-size: 12px; color: var(--slate); font-family: 'IBM Plex Mono', monospace;">PHASE 2: OPERATIONAL ROLLOUT</span>
+        </div>
+      </div>
+      <!-- Right side: user info + logout + hamburger -->
+      <div class="dash-header-right">
+        <div class="dash-header-user" style="text-align: right; display: flex; flex-direction: column;">
+          <span id="header-username" style="font-size: 14px; font-weight: 500;">Sarah Miller</span>
+          <span id="header-useremail" style="font-size: 11px; color: var(--slate); font-family: 'IBM Plex Mono', monospace; margin-top: 2px;">sarah.miller@corrigan.com</span>
+        </div>
+        <button type="button" class="btn nav-cta dash-header-logout" onclick="logOut()" style="padding: 8px 16px; font-size: 13px;">Log Out</button>
+        <button id="dashMenuToggle" class="menu-toggle" aria-label="Toggle Menu" onclick="toggleDashSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:26px; height:26px;"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="dash-content">
+      
+      <!-- ================= CLIENT OVERVIEW TAB ================= -->
+      <div id="tab-overview-client" class="dash-tab active role-client-only">
+        <div class="health-summary">
+          <p><strong>Project Health Update:</strong> We are currently <span class="health-highlight" style="color: #10b981;">12% ahead of our margin recovery target</span> for Q3. The Vendor Renegotiation workstream has been flagged as At Risk due to delayed compliance documentation from Tier 2 suppliers. We recommend escalating this to the Steering Committee next week.</p>
+        </div>
+        
+        <!-- KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">YTD Margin Recovered</div>
+            <div class="kpi-value">$2.4M</div>
+            <div class="kpi-sub positive">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+              12% ahead of target
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Workstreams</div>
+            <div class="kpi-value">4</div>
+            <div class="kpi-sub">
+              <span style="color:var(--slate);">3 On Track, 1 At Risk</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Next Major Milestone</div>
+            <div class="kpi-value">Oct 14</div>
+            <div class="kpi-sub">
+              <span style="color:var(--slate);">Supply Chain Tech Deployment</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-grid">
+          <div class="dash-panel" style="margin-bottom:0;">
+            <div class="dash-panel-header">
+              <div class="dash-panel-title">Monthly Margin Improvement (Projected vs Actual)</div>
+            </div>
+            <div class="canvas-container" style="padding: 20px; height: 300px;">
+              <canvas id="chart-margin"></canvas>
+            </div>
+          </div>
+
+          <div class="dash-panel" style="margin-bottom:0;">
+            <div class="dash-panel-header">
+              <div class="dash-panel-title">Resource Allocation</div>
+            </div>
+            <div class="canvas-container" style="padding: 20px; height: 300px;">
+              <canvas id="chart-resource"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-grid">
+          <div class="dash-panel" style="margin-bottom:0;">
+            <div class="dash-panel-header" style="border-bottom: none; padding-bottom: 12px;">
+              <div class="dash-panel-title">Upcoming Deadlines</div>
+            </div>
+            <div class="deadline-list" style="padding: 0 24px 24px 24px;">
+              <div class="deadline-item">
+                <div class="deadline-date"><div class="deadline-month">OCT</div><div class="deadline-day">14</div></div>
+                <div class="deadline-info"><h4>Supply Chain Tech Deployment</h4><p>Go-live for the new WMS module in the primary distribution center.</p></div>
+              </div>
+              <div class="deadline-item">
+                <div class="deadline-date"><div class="deadline-month">OCT</div><div class="deadline-day">18</div></div>
+                <div class="deadline-info"><h4>Q4 Steering Committee Review</h4><p>Executive presentation of Phase 2 progress and Phase 3 budget approval.</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-panel" style="margin-bottom:0;">
+            <div class="dash-panel-header" style="border-bottom: none; padding-bottom: 12px;">
+              <div class="dash-panel-title">Project Team</div>
+            </div>
+            <div class="team-grid" style="padding: 0 24px 24px 24px; display:flex; flex-direction:column; gap:12px;">
+              <div class="team-member" style="display:flex; align-items:center; gap:12px; background: rgba(255,255,255,0.02); padding: 10px; border-radius: 6px; border: 1px solid var(--line-dark);">
+                <img src="assets/images/team_elena.webp" class="team-avatar" style="width:36px; height:36px; border-radius:50%;">
+                <div class="team-info" style="flex:1;">
+                  <div class="team-name" style="font-weight:500; font-size:13.5px;">Elena Rodriguez</div>
+                  <div class="team-role" style="font-size:11px; color:var(--slate);">Engagement Manager</div>
+                </div>
+                <button class="btn" onclick="window.location.href='404.html'" style="padding: 6px 12px; font-size: 11px; font-family:'IBM Plex Mono',monospace;">Contact</button>
+              </div>
+              <div class="team-member" style="display:flex; align-items:center; gap:12px; background: rgba(255,255,255,0.02); padding: 10px; border-radius: 6px; border: 1px solid var(--line-dark);">
+                <img src="assets/images/team_marcus.webp" class="team-avatar" style="width:36px; height:36px; border-radius:50%;">
+                <div class="team-info" style="flex:1;">
+                  <div class="team-name" style="font-weight:500; font-size:13.5px;">Marcus Johnson</div>
+                  <div class="team-role" style="font-size:11px; color:var(--slate);">Supply Chain Lead</div>
+                </div>
+                <button class="btn" onclick="window.location.href='404.html'" style="padding: 6px 12px; font-size: 11px; font-family:'IBM Plex Mono',monospace;">Contact</button>
+              </div>
+              <div class="team-member" style="display:flex; align-items:center; gap:12px; background: rgba(255,255,255,0.02); padding: 10px; border-radius: 6px; border: 1px solid var(--line-dark);">
+                <img src="assets/images/team_priya.webp" class="team-avatar" style="width:36px; height:36px; border-radius:50%;">
+                <div class="team-info" style="flex:1;">
+                  <div class="team-name" style="font-weight:500; font-size:13.5px;">Priya Patel</div>
+                  <div class="team-role" style="font-size:11px; color:var(--slate);">Financial Analyst</div>
+                </div>
+                <button class="btn" onclick="window.location.href='404.html'" style="padding: 6px 12px; font-size: 11px; font-family:'IBM Plex Mono',monospace;">Contact</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= CONSULTANT OVERVIEW TAB ================= -->
+      <div id="tab-overview-consultant" class="dash-tab role-consultant-only">
+        <div class="health-summary">
+          <p><strong>Consultant Project Status:</strong> Sprint 4 is underway. Supply chain deployment preparation is <span class="health-highlight" style="color: #10b981;">85% complete</span>. Team utilization is currently at 92%. We recommend scheduling the Q4 margin review with Sarah Miller before Thursday.</p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Hours Logged (Month)</div>
+            <div class="kpi-value" id="consultant-hours-kpi">142 Hrs</div>
+            <div class="kpi-sub positive">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+              95% of monthly target
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Tasks Completed</div>
+            <div class="kpi-value" id="consultant-tasks-kpi">3 / 6</div>
+            <div class="kpi-sub">
+              <span style="color:var(--slate);" id="consultant-tasks-sub">50% completion rate</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Clients</div>
+            <div class="kpi-value">3</div>
+            <div class="kpi-sub">
+              <span style="color:var(--slate);">Corrigan Health, Stackly Internal</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-grid">
+          <div class="dash-panel" style="margin-bottom:0;">
+            <div class="dash-panel-header">
+              <div class="dash-panel-title">Hours Logged vs Target Timeline</div>
+            </div>
+            <div class="canvas-container" style="padding: 20px; height: 300px;">
+              <canvas id="chart-consultant-hours"></canvas>
+            </div>
+          </div>
+
+          <div class="dash-panel" style="margin-bottom:0;">
+            <div class="dash-panel-header">
+              <div class="dash-panel-title">Task Distribution</div>
+            </div>
+            <div class="canvas-container" style="padding: 20px; height: 300px;">
+              <canvas id="chart-consultant-allocation"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-grid">
+          <div class="dash-panel" style="margin-bottom:0;">
+            <div class="dash-panel-header" style="border-bottom: none; padding-bottom: 12px;">
+              <div class="dash-panel-title">Upcoming Client Workshops</div>
+            </div>
+            <div class="deadline-list" style="padding: 0 24px 24px 24px;">
+              <div class="deadline-item">
+                <div class="deadline-date"><div class="deadline-month">JUL</div><div class="deadline-day">21</div></div>
+                <div class="deadline-info"><h4>Vendor Alignment Meeting</h4><p>Review compliance documents with top tier vendors.</p></div>
+              </div>
+              <div class="deadline-item">
+                <div class="deadline-date"><div class="deadline-month">JUL</div><div class="deadline-day">24</div></div>
+                <div class="deadline-info"><h4>Architecture Walkthrough</h4><p>Internal team presentation of updated database schemas.</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-panel" style="margin-bottom:0;">
+            <div class="dash-panel-header" style="border-bottom: none; padding-bottom: 12px;">
+              <div class="dash-panel-title">Client Stakeholders</div>
+            </div>
+            <div class="team-grid" style="padding: 0 24px 24px 24px; display:flex; flex-direction:column; gap:12px;">
+              <div class="team-member" style="display:flex; align-items:center; gap:12px; background: rgba(255,255,255,0.02); padding: 10px; border-radius: 6px; border: 1px solid var(--line-dark);">
+                <div class="team-info" style="flex:1;">
+                  <div class="team-name" style="font-weight:500; font-size:13.5px;">Sarah Miller</div>
+                  <div class="team-role" style="font-size:11px; color:var(--slate);">VP of Operations, Corrigan Health</div>
+                </div>
+                <button class="btn" onclick="window.location.href='404.html'" style="padding: 6px 12px; font-size: 11px; font-family:'IBM Plex Mono',monospace;">Contact</button>
+              </div>
+              <div class="team-member" style="display:flex; align-items:center; gap:12px; background: rgba(255,255,255,0.02); padding: 10px; border-radius: 6px; border: 1px solid var(--line-dark);">
+                <div class="team-info" style="flex:1;">
+                  <div class="team-name" style="font-weight:500; font-size:13.5px;">David Chen</div>
+                  <div class="team-role" style="font-size:11px; color:var(--slate);">Director of Procurement, HealthLink</div>
+                </div>
+                <button class="btn" onclick="window.location.href='404.html'" style="padding: 6px 12px; font-size: 11px; font-family:'IBM Plex Mono',monospace;">Contact</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= ADMIN OVERVIEW TAB ================= -->
+      <div id="tab-overview-admin" class="dash-tab role-admin-only">
+        <div class="health-summary">
+          <p><strong>System Health Update:</strong> All services operational. Security audits are fully up to date. Backups are completed successfully. Next scheduled database optimization maintenance window: <span class="health-highlight" style="color: #f59e0b;">Sunday, 02:00 UTC</span>.</p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Active Database Users</div>
+            <div class="kpi-value" id="admin-users-kpi">128</div>
+            <div class="kpi-sub positive">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+              +12 this week
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Core System Uptime</div>
+            <div class="kpi-value">99.98%</div>
+            <div class="kpi-sub">
+              <span style="color:#10b981;">All servers online</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Server Database Load</div>
+            <div class="kpi-value">14 ms</div>
+            <div class="kpi-sub">
+              <span style="color:var(--slate);">Average query latency</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-grid">
+          <div class="dash-panel" style="margin-bottom:0;">
+            <div class="dash-panel-header">
+              <div class="dash-panel-title">Server Resource Performance Tracker</div>
+            </div>
+            <div class="canvas-container" style="padding: 20px; height: 300px;">
+              <canvas id="chart-admin-cpu"></canvas>
+            </div>
+          </div>
+
+          <div class="dash-panel" style="margin-bottom:0;">
+            <div class="dash-panel-header">
+              <div class="dash-panel-title">User Registration Trend</div>
+            </div>
+            <div class="canvas-container" style="padding: 20px; height: 300px;">
+              <canvas id="chart-admin-signups"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-grid">
+          <div class="dash-panel" style="margin-bottom:0; grid-column: 1 / -1;">
+            <div class="dash-panel-header">
+              <div class="dash-panel-title">Recent System Logs Preview</div>
+              <a href="#tab-console" class="mono" style="font-size:12px; color:var(--brass-bright);" onclick="activateTab('tab-console')">Open Console &rarr;</a>
+            </div>
+            <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Component</th>
+                  <th>Level</th>
+                  <th>Message</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-family:'IBM Plex Mono',monospace;">09:51:24</td>
+                  <td>AuthManager</td>
+                  <td><span style="color:#10b981;">INFO</span></td>
+                  <td>User admin@stackly.com successfully signed in.</td>
+                </tr>
+                <tr>
+                  <td style="font-family:'IBM Plex Mono',monospace;">09:48:02</td>
+                  <td>DbSync</td>
+                  <td><span style="color:#10b981;">INFO</span></td>
+                  <td>Backup verification completed. Size: 1.45 GB.</td>
+                </tr>
+                <tr>
+                  <td style="font-family:'IBM Plex Mono',monospace;">09:42:15</td>
+                  <td>RateLimiter</td>
+                  <td><span style="color:#f59e0b;">WARN</span></td>
+                  <td>IP 182.45.12.99 triggered warning threshold.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= CLIENT WORKSTREAMS TAB ================= -->
+      <div id="tab-workstreams" class="dash-tab role-client-only">
+        <h1 style="margin-bottom: 24px; font-size: 28px;">Active Workstreams</h1>
+        <div class="panel-grid">
+          <div class="dash-panel" style="margin-bottom:0; grid-column: 1 / -1;">
+            <div class="dash-panel-header">
+              <div class="dash-panel-title">All Project Workstreams</div>
+              <button class="btn btn-brass" onclick="window.location.href='404.html'" style="padding: 8px 16px; font-size: 13px;">+ New Workstream</button>
+            </div>
+            <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Workstream</th>
+                  <th>Owner</th>
+                  <th>Timeline</th>
+                  <th>Budget Allocated</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight:500;">Procurement Optimization</td>
+                  <td>David Chen</td>
+                  <td>Sep 1 - Nov 30</td>
+                  <td style="font-family:'IBM Plex Mono',monospace;">$120,000</td>
+                  <td><span class="status-badge status-track"><div style="width:6px;height:6px;border-radius:50%;background:currentColor;"></div>On Track</span></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500;">Inventory Flow Redesign</td>
+                  <td>Sarah Miller</td>
+                  <td>Oct 1 - Jan 15</td>
+                  <td style="font-family:'IBM Plex Mono',monospace;">$85,000</td>
+                  <td><span class="status-badge status-track"><div style="width:6px;height:6px;border-radius:50%;background:currentColor;"></div>On Track</span></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500;">Vendor Renegotiation</td>
+                  <td>Marcus Johnson</td>
+                  <td>Aug 15 - Oct 30</td>
+                  <td style="font-family:'IBM Plex Mono',monospace;">$45,000</td>
+                  <td><span class="status-badge status-risk"><div style="width:6px;height:6px;border-radius:50%;background:currentColor;"></div>At Risk</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= CLIENT FINANCIAL IMPACT TAB ================= -->
+      <div id="tab-financial" class="dash-tab role-client-only">
+        <h1 style="margin-bottom: 24px; font-size: 28px;">Financial Impact</h1>
+        
+        <div class="panel-grid">
+          <div class="dash-panel" style="margin-bottom:0; grid-column: span 1;">
+             <div class="dash-panel-header"><div class="dash-panel-title">Cumulative & Net Cash Flow</div></div>
+            <div class="canvas-container" style="padding:20px; height:280px;">
+              <canvas id="chart-cashflow"></canvas>
+            </div>
+          </div>
+
+          <div class="dash-panel" style="margin-bottom:0; grid-column: span 1;">
+            <div class="dash-panel-header"><div class="dash-panel-title">3-Year ROI Projection</div></div>
+            <div style="padding: 24px;">
+              <div class="roi-module">
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--slate);">PROJECTED ROI</div>
+                <div class="roi-value" style="font-size: 48px; font-family:'Fraunces',serif; color:var(--brass-bright); margin: 10px 0;">315%</div>
+                <div style="font-size: 13px; color: var(--slate); margin-bottom: 12px;">Payback period: 7.2 Months</div>
+              </div>
+              <p style="font-size: 13px; color: var(--slate); line-height: 1.6; margin: 0;">Based on current velocity, the initial implementation cost will be fully recovered by Q2 of next year. Total projected savings over 36 months is $5.8M.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= CONSULTANT CLIENT ANALYTICS TAB ================= -->
+      <div id="tab-analytics" class="dash-tab role-consultant-only">
+        <h1 style="margin-bottom: 24px; font-size: 28px;">Advanced Analytics</h1>
+        
+        <div class="panel-grid">
+          <div class="dash-panel" style="margin-bottom:0; grid-column: 1 / -1;">
+            <div class="dash-panel-header">
+              <div class="dash-panel-title">Cost Reduction vs Timeline (Interactive Scatter)</div>
+            </div>
+            <div class="canvas-container" style="height: 400px; padding:20px;">
+              <canvas id="chart-scatter"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-grid" style="margin-top:24px;">
+          <div class="dash-panel" style="margin-bottom:0; grid-column: 1 / -1;">
+             <div class="dash-panel-header">
+              <div class="dash-panel-title">Supplier Risk Matrix (Radar)</div>
+            </div>
+            <div class="canvas-container" style="height: 400px; padding:20px;">
+              <canvas id="chart-radar"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= CONSULTANT MY TASKS TAB ================= -->
+      <div id="tab-tasks" class="dash-tab role-consultant-only">
+        <div class="dash-section-header">
+          <h1 style="font-size: 28px; margin:0;">Engagement Task Tracker</h1>
+          <span class="mono" style="font-size:12px; color:var(--slate);">Sprint 4 Delivery</span>
+        </div>
+        <div class="dash-panel">
+          <div class="inline-form">
+            <div class="field">
+              <label for="taskInput">New Task Title</label>
+              <input type="text" id="taskInput" placeholder="e.g. Schedule supplier workshop..." style="background:var(--paper-dark); border:1px solid var(--line); color:var(--ink); padding:10px; width:100%;">
+            </div>
+            <div class="field dash-capped-field">
+              <label for="taskPriority">Priority</label>
+              <select id="taskPriority" style="background-color: var(--paper-dark); border: 1px solid var(--line); color: var(--ink); padding: 12px 14px; width:100%; cursor:pointer;">
+                <option value="high">High</option>
+                <option value="medium" selected>Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-brass dash-add-btn" onclick="addNewTask()">+ Add Task</button>
+          </div>
+          <div class="task-list" id="consultant-tasks-container">
+            <!-- Populated dynamically in script -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= CONSULTANT HOURS LOGGER TAB ================= -->
+      <div id="tab-hours" class="dash-tab role-consultant-only">
+        <h1 style="margin-bottom: 24px; font-size: 28px;">Time & Hours Logger</h1>
+        <div class="logger-layout">
+          <div class="logger-form-panel">
+            <h3 style="margin-bottom:20px; font-family:'Fraunces',serif;">Log Work Hours</h3>
+            <form id="hoursForm">
+              <div class="field">
+                <label for="hoursProject">Project / Workstream</label>
+                <select id="hoursProject" style="background-color: var(--paper-dark); border: 1px solid var(--line); color: var(--ink); width: 100%; padding: 12px 14px; cursor:pointer;">
+                  <option value="Corrigan Health - Supply Chain">Corrigan Health - Supply Chain</option>
+                  <option value="Corrigan Health - Vendor Negotiation">Corrigan Health - Vendor Negotiation</option>
+                  <option value="Meridian Internal - Proposal Prep">Meridian Internal Prep</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="hoursAmount">Hours Spent</label>
+                <input type="number" id="hoursAmount" min="0.5" max="24" step="0.5" placeholder="8.0" style="background:var(--paper-dark); border:1px solid var(--line); color:var(--ink); padding:10px; width:100%;" required>
+              </div>
+              <div class="field">
+                <label for="hoursDate">Date</label>
+                <input type="date" id="hoursDate" style="background:var(--paper-dark); border:1px solid var(--line); color:var(--ink); padding:10px; width:100%;" required>
+              </div>
+              <div class="field">
+                <label for="hoursDesc">Activity Description</label>
+                <input type="text" id="hoursDesc" placeholder="Prepared WMS rollout checklist..." style="background:var(--paper-dark); border:1px solid var(--line); color:var(--ink); padding:10px; width:100%;" required>
+              </div>
+              <button type="submit" class="btn btn-brass form-submit">Log Entry</button>
+            </form>
+          </div>
+          <div class="dash-panel" style="margin-bottom:0;">
+            <div class="dash-panel-header">
+              <div class="dash-panel-title">Recent Time Entries</div>
+              <span class="mono" style="font-size:12px; color:var(--slate);" id="total-hours-badge">Total: 142 Hrs</span>
+            </div>
+            <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Project</th>
+                  <th>Hours</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody id="hours-table-body">
+                <!-- Populated dynamically in script -->
+              </tbody>
+            </table>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= ADMIN USER MANAGEMENT TAB ================= -->
+      <div id="tab-users" class="dash-tab role-admin-only">
+        <div class="dash-section-header">
+          <h1 style="font-size: 28px; margin:0;">User Directory</h1>
+          <span class="mono" style="font-size:12px; color:var(--slate);" id="active-users-count">128 Active Users</span>
+        </div>
+        <div class="dash-panel">
+          <div class="inline-form">
+            <div class="field">
+              <label for="adminAddName">Full Name</label>
+              <input type="text" id="adminAddName" placeholder="Jordan Ellery" style="background:var(--paper-dark); border:1px solid var(--line); color:var(--ink); padding:10px; width:100%;">
+            </div>
+            <div class="field">
+              <label for="adminAddEmail">Email</label>
+              <input type="email" id="adminAddEmail" placeholder="jordan@company.com" style="background:var(--paper-dark); border:1px solid var(--line); color:var(--ink); padding:10px; width:100%;">
+            </div>
+            <div class="field dash-capped-field">
+              <label for="adminAddRole">Role</label>
+              <select id="adminAddRole" style="background-color: var(--paper-dark); border: 1px solid var(--line); color: var(--ink); padding: 12px 14px; width:100%; cursor:pointer;">
+                <option value="client">Client</option>
+                <option value="consultant">Consultant</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-brass dash-add-btn" onclick="adminAddNewUser()">+ Add User</button>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Contact</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-table-body">
+              <!-- Populated dynamically in script -->
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= ADMIN SYSTEM CONFIG TAB ================= -->
+      <div id="tab-settings" class="dash-tab role-admin-only">
+        <h1 style="margin-bottom: 24px; font-size: 28px;">System Configuration</h1>
+        <div class="panel-grid">
+          <div class="dash-panel" style="margin-bottom:0;">
+            <div class="dash-panel-header"><div class="dash-panel-title">Feature Toggles</div></div>
+            <div style="padding:24px; display:flex; flex-direction:column; gap:20px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <div style="font-weight:500; font-size:14.5px;">Maintenance Mode</div>
+                  <div style="font-size:12px; color:var(--slate);">Block client access and display maintenance screens.</div>
+                </div>
+                <input type="checkbox" id="toggle-maint" style="width:40px; height:20px; accent-color:var(--brass-bright); cursor:pointer;">
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; border-top: 1px solid var(--line-dark); padding-top:20px;">
+                <div>
+                  <div style="font-weight:500; font-size:14.5px;">Open User Registrations</div>
+                  <div style="font-size:12px; color:var(--slate);">Allow new users to sign up via the signup portal.</div>
+                </div>
+                <input type="checkbox" id="toggle-signup" checked style="width:40px; height:20px; accent-color:var(--brass-bright); cursor:pointer;">
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; border-top: 1px solid var(--line-dark); padding-top:20px;">
+                <div>
+                  <div style="font-weight:500; font-size:14.5px;">Verbose API Logging</div>
+                  <div style="font-size:12px; color:var(--slate);">Log all raw request/response cycles to console.</div>
+                </div>
+                <input type="checkbox" id="toggle-logging" checked style="width:40px; height:20px; accent-color:var(--brass-bright); cursor:pointer;">
+              </div>
+            </div>
+          </div>
+          <div class="dash-panel" style="margin-bottom:0;">
+            <div class="dash-panel-header"><div class="dash-panel-title">Configuration Parameters</div></div>
+            <div style="padding:24px; display:flex; flex-direction:column; gap:16px;">
+              <div class="field">
+                <label for="cfgTimeout">Session Idle Timeout (Minutes)</label>
+                <input type="number" id="cfgTimeout" value="30" style="background:var(--paper-dark); border:1px solid var(--line); color:var(--ink); padding:10px; width:100%;">
+              </div>
+              <div class="field">
+                <label for="cfgMaxUpload">Max Upload Size (MB)</label>
+                <input type="number" id="cfgMaxUpload" value="100" style="background:var(--paper-dark); border:1px solid var(--line); color:var(--ink); padding:10px; width:100%;">
+              </div>
+              <div id="settings-banner" style="display:none; padding:10px; border-radius:4px; font-size:12.5px; text-align:center;"></div>
+              <button type="button" class="btn btn-brass form-submit" onclick="saveAdminSettings()">Save Configuration</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= ADMIN LIVE CONSOLE TAB ================= -->
+      <div id="tab-console" class="dash-tab role-admin-only">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+          <h1 style="font-size: 28px; margin:0;">Live System Console</h1>
+          <span class="mono" style="font-size:12px; color:var(--slate);">Status: Logging Stream Active</span>
+        </div>
+        <div class="console-panel">
+          <div class="console-logs" id="console-logs-container">
+            <div>[SYSTEM] Boot sequence complete. Stackly Server v4.12.0 operational.</div>
+            <div>[SYSTEM] Listening on ports 80 (HTTP) and 443 (HTTPS).</div>
+            <div>[INFO] Database connector established successfully. latency=8ms.</div>
+            <div>[INFO] Cron job "Sync_Backups" scheduled daily at 04:00 UTC.</div>
+          </div>
+          <div class="console-input-row">
+            <span class="console-prompt">stackly-admin$</span>
+            <input type="text" class="console-input" id="consoleInput" placeholder="Type a command (e.g. /status, /clear, /help) and press Enter..." autocomplete="off">
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= CLIENT REPORTS TAB ================= -->
+      <div id="tab-reports-client" class="dash-tab role-client-only">
+        <h1 style="margin-bottom: 24px; font-size: 28px;">Deliverables & Reports</h1>
+        
+        <div class="reports-header-grid" style="display:grid; grid-template-columns: 1fr 1fr; gap:24px; margin-bottom:32px;">
+          <div class="storage-box" style="display:flex; align-items:center; gap:16px;">
+            <div class="storage-circle" style="width:48px; height:48px; border-radius:50%; background:var(--line); display:flex; align-items:center; justify-content:center; border:1px solid var(--line-dark);"><div class="storage-text">45%</div></div>
+            <div>
+              <div style="font-weight: 500; font-size: 16px; margin-bottom: 4px;">Secure Vault Storage</div>
+              <div style="font-size: 13px; color: var(--slate);">45.2 GB of 100 GB used</div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: flex-end;">
+            <input type="file" id="client-document-upload" style="display:none;" onchange="handleClientDocumentUpload(event)">
+            <button type="button" class="btn btn-brass" onclick="triggerClientDocUpload()" style="padding: 12px 24px; font-size: 14px; display: flex; gap: 8px; align-items: center;">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              Upload Document
+            </button>
+          </div>
+        </div>
+
+        <div class="folder-grid">
+          <div class="folder-card">
+            <svg class="folder-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            <div>
+              <div style="font-weight:500; font-size:14px;">Strategy & Planning</div>
+              <div style="font-size:11px; color:var(--slate);">12 Files</div>
+            </div>
+          </div>
+          <div class="folder-card">
+            <svg class="folder-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            <div>
+              <div style="font-weight:500; font-size:14px;">Financial Models</div>
+              <div style="font-size:11px; color:var(--slate);">8 Files</div>
+            </div>
+          </div>
+          <div class="folder-card">
+            <svg class="folder-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            <div>
+              <div style="font-weight:500; font-size:14px;">Compliance Audits</div>
+              <div style="font-size:11px; color:var(--slate);">24 Files</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-list">
+          <div class="report-item action-doc">
+            <div class="report-info">
+              <div class="report-icon" style="color: #ef4444;">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              </div>
+              <div>
+                <div class="report-title">Supplier Master Services Agreement (MSA) <span style="color:#ef4444; font-size:11px; margin-left:8px; text-transform:uppercase; font-family:'IBM Plex Mono', monospace;">Signature Required</span></div>
+                <div class="report-meta">Uploaded Today • 1.2 MB • Legal</div>
+              </div>
+            </div>
+            <button class="btn" onclick="window.location.href='404.html'" style="padding: 8px 16px; font-size: 13px; background: #ef4444; border: 1px solid #ef4444; color: white;">Sign Document</button>
+          </div>
+          <div class="report-item">
+            <div class="report-info">
+              <div class="report-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>
+              <div>
+                <div class="report-title">Q3 Strategy Alignment Deck.pdf</div>
+                <div class="report-meta">Uploaded Oct 14 • 4.2 MB • Strategy Deck</div>
+              </div>
+            </div>
+            <button class="btn" onclick="window.location.href='404.html'" style="padding: 8px 16px; font-size: 13px; background: transparent; border: 1px solid var(--line);">Download</button>
+          </div>
+          <div class="report-item">
+            <div class="report-info">
+              <div class="report-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>
+              <div>
+                <div class="report-title">Phase 1 Diagnostic Report.pdf</div>
+                <div class="report-meta">Uploaded Sep 30 • 12.8 MB • Audit Report</div>
+              </div>
+            </div>
+            <button class="btn" onclick="window.location.href='404.html'" style="padding: 8px 16px; font-size: 13px; background: transparent; border: 1px solid var(--line);">Download</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= CLIENT STRATEGIC ROADMAP TAB ================= -->
+      <div id="tab-roadmap" class="dash-tab role-client-only">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+          <h1 style="font-size: 28px; margin:0;">Strategic Engagement Roadmap</h1>
+          <span class="mono" style="font-size:12px; color:var(--slate);">Corrigan Health Portfolio</span>
+        </div>
+        
+        <div class="roadmap-timeline">
+          <!-- Phase 1 -->
+          <div class="roadmap-node completed">
+            <div class="roadmap-card">
+              <div class="roadmap-header">
+                <h3 style="font-family:'Fraunces', serif; font-size:18px;">Phase 1: Operational Diagnostic</h3>
+                <span class="status-badge status-track">Completed</span>
+              </div>
+              <p style="font-size:13px; color:var(--slate); line-height:1.6;">Full operational flow assessment of the primary warehouses. Identified $2.4M YTD margin recovery opportunities through Tier-2 vendor renegotiations and WMS optimizations.</p>
+              <div style="margin-top:12px; font-size:11px; font-family:'IBM Plex Mono', monospace; color:var(--brass-bright);">DELIVERED: Diagnostic Report, Initial Cost Model</div>
+            </div>
+          </div>
+
+          <!-- Phase 2 -->
+          <div class="roadmap-node current">
+            <div class="roadmap-card">
+              <div class="roadmap-header">
+                <h3 style="font-family:'Fraunces', serif; font-size:18px;">Phase 2: Operational Rollout</h3>
+                <span class="status-badge status-pending">In Progress</span>
+              </div>
+              <p style="font-size:13px; color:var(--slate); line-height:1.6;">Implementation of procurement optimizations and automated inventory management routes. Supply Chain Tech deployment scheduled for Oct 14 in distribution centers.</p>
+              <div style="margin-top:12px; font-size:11px; font-family:'IBM Plex Mono', monospace; color:var(--brass-bright);">CURRENT STEP: Vendor MSA Renegotiation, WMS Configuration</div>
+            </div>
+          </div>
+
+          <!-- Phase 3 -->
+          <div class="roadmap-node">
+            <div class="roadmap-card">
+              <div class="roadmap-header">
+                <h3 style="font-family:'Fraunces', serif; font-size:18px;">Phase 3: Scale & Long-term Optimization</h3>
+                <span class="status-badge" style="background:rgba(255,255,255,0.05); color:var(--slate);">Scheduled</span>
+              </div>
+              <p style="font-size:13px; color:var(--slate); line-height:1.6;">Rollout of optimized inventory systems across regional centers. Comprehensive Q4 audits, post-implementation reviews, and transition of ownership to internal leadership.</p>
+              <div style="margin-top:12px; font-size:11px; font-family:'IBM Plex Mono', monospace; color:var(--slate);">TARGET TIMELINE: Q1 - Q2 Next Year</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= CLIENT RISKS & ISSUES TAB ================= -->
+      <div id="tab-risks" class="dash-tab role-client-only">
+        <div class="dash-section-header">
+          <h1 style="font-size: 28px; margin:0;">Project Risks & Issues Log</h1>
+          <span class="mono" style="font-size:12px; color:var(--slate);" id="active-risks-count">1 Critical, 2 Managed</span>
+        </div>
+        <div class="dash-panel">
+          <div class="inline-form">
+            <div class="field">
+              <label for="riskTitle">Risk / Issue Description</label>
+              <input type="text" id="riskTitle" placeholder="e.g. Delayed supply chain technical clearances..." style="background:var(--paper-dark); border:1px solid var(--line); color:var(--ink); padding:10px; width:100%;">
+            </div>
+            <div class="field dash-capped-field">
+              <label for="riskSeverity">Severity</label>
+              <select id="riskSeverity" style="background-color: var(--paper-dark); border: 1px solid var(--line); color: var(--ink); padding: 12px 14px; width:100%; cursor:pointer;">
+                <option value="high">Critical</option>
+                <option value="medium" selected>Moderate</option>
+                <option value="low">Low Risk</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-brass dash-add-btn" onclick="window.location.href='404.html'">+ Report Risk</button>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+            <thead>
+              <tr>
+                <th>Risk Description</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Mitigation Strategy</th>
+              </tr>
+            </thead>
+            <tbody id="client-risks-table-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= CLIENT TEAM MESSAGING TAB ================= -->
+      <div id="tab-messages" class="dash-tab role-client-only">
+        <h1 style="margin-bottom: 24px; font-size: 28px;">Consultant Team Messaging</h1>
+        <div class="message-layout">
+          <div class="logger-form-panel" style="padding:20px;">
+            <h3 style="margin-bottom:16px; font-family:'Fraunces', serif;">Select Consultant</h3>
+            <div class="field">
+              <label for="messageRecipient">Recipient</label>
+              <select id="messageRecipient" onchange="switchChatRecipient()" style="background-color: var(--paper-dark); border: 1px solid var(--line); color: var(--ink); width: 100%; padding: 12px 14px; cursor:pointer;">
+                <option value="elena">Elena Rodriguez (Engagement Manager)</option>
+                <option value="marcus">Marcus Johnson (Supply Chain Lead)</option>
+                <option value="priya">Priya Patel (Financial Analyst)</option>
+              </select>
+            </div>
+            <div style="font-size:12px; color:var(--slate); line-height:1.6; border-top:1px solid var(--line-dark); padding-top:16px; margin-top:20px;">
+              <strong>Direct Support Hours:</strong><br>
+              Monday - Friday: 09:00 - 18:00 EST<br>
+              Average response time: &lt; 2 hours
+            </div>
+          </div>
+          <div class="chat-window">
+            <div class="chat-history" id="chatHistoryContainer">
+              <!-- Dynamically loaded messages -->
+            </div>
+            <div class="chat-input-row">
+              <input type="text" class="chat-input" id="chatInputField" placeholder="Type your message to Elena...">
+              <button class="btn btn-brass" onclick="sendClientMessage()" style="padding:10px 20px;">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+
+      <!-- ================= CONSULTANT REPORTS TAB ================= -->
+      <div id="tab-reports-consultant" class="dash-tab role-consultant-only">
+        <h1 style="margin-bottom: 24px; font-size: 28px;">Internal Repository</h1>
+        
+        <div class="folder-grid">
+          <div class="folder-card">
+            <svg class="folder-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            <div>
+              <div style="font-weight:500; font-size:14px;">Consulting Toolkits</div>
+              <div style="font-size:11px; color:var(--slate);">5 Files</div>
+            </div>
+          </div>
+          <div class="folder-card">
+            <svg class="folder-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            <div>
+              <div style="font-weight:500; font-size:14px;">Proposal Templates</div>
+              <div style="font-size:11px; color:var(--slate);">8 Files</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-list">
+          <div class="report-item">
+            <div class="report-info">
+              <div class="report-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>
+              <div>
+                <div class="report-title">Meridian Engagement Strategy Handbook v2.pdf</div>
+                <div class="report-meta">Uploaded Jun 12 • 4.1 MB • Standard Operating Procedures</div>
+              </div>
+            </div>
+            <button class="btn" onclick="window.location.href='404.html'" style="padding: 8px 16px; font-size: 13px; background: transparent; border: 1px solid var(--line);">Download</button>
+          </div>
+          <div class="report-item">
+            <div class="report-info">
+              <div class="report-icon" style="color:#10b981;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>
+              <div>
+                <div class="report-title">Client Pitch Template - Q4 Pitch.pptx</div>
+                <div class="report-meta">Uploaded Aug 19 • 15.2 MB • Deliverable Templates</div>
+              </div>
+            </div>
+            <button class="btn" onclick="window.location.href='404.html'" style="padding: 8px 16px; font-size: 13px; background: transparent; border: 1px solid var(--line);">Download</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= CONSULTANT EXPENSES TAB ================= -->
+      <div id="tab-expenses" class="dash-tab role-consultant-only">
+        <h1 style="margin-bottom: 24px; font-size: 28px;">Engagement Expenses Tracker</h1>
+        <div class="logger-layout">
+          <div class="logger-form-panel">
+            <h3 style="margin-bottom:20px; font-family:'Fraunces',serif;">Submit Expense Claim</h3>
+            <form id="expensesForm">
+              <div class="field">
+                <label for="expenseCategory">Expense Category</label>
+                <select id="expenseCategory" style="background-color: var(--paper-dark); border: 1px solid var(--line); color: var(--ink); width: 100%; padding: 12px 14px; cursor:pointer;">
+                  <option value="Travel & Lodging">Travel & Lodging</option>
+                  <option value="Meals & Entertainment">Meals & Entertainment</option>
+                  <option value="Software & Subscriptions">Software & Subscriptions</option>
+                  <option value="Supplies & Equipment">Supplies & Equipment</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="expenseAmount">Amount ($)</label>
+                <input type="number" id="expenseAmount" min="0.01" step="0.01" placeholder="120.50" style="background:var(--paper-dark); border:1px solid var(--line); color:var(--ink); padding:10px; width:100%;" required>
+              </div>
+              <div class="field">
+                <label for="expenseDate">Date incurred</label>
+                <input type="date" id="expenseDate" style="background:var(--paper-dark); border:1px solid var(--line); color:var(--ink); padding:10px; width:100%;" required>
+              </div>
+              <div class="field">
+                <label for="expenseDesc">Business Purpose / Notes</label>
+                <input type="text" id="expenseDesc" placeholder="Client dinner with Sarah Miller..." style="background:var(--paper-dark); border:1px solid var(--line); color:var(--ink); padding:10px; width:100%;" required>
+              </div>
+              <button type="submit" class="btn btn-brass form-submit">Submit Expense</button>
+            </form>
+          </div>
+          <div class="dash-panel" style="margin-bottom:0;">
+            <div class="dash-panel-header">
+              <div class="dash-panel-title">Recent Expense Claims</div>
+              <span class="mono" style="font-size:12px; color:var(--slate);" id="total-expenses-badge">Total Submitted: $0.00</span>
+            </div>
+            <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Amount</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody id="expenses-table-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= CONSULTANT TEAM SCHEDULE TAB ================= -->
+      <div id="tab-schedule" class="dash-tab role-consultant-only">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+          <h1 style="font-size: 28px; margin:0;">Consultation & Team Schedule</h1>
+          <button class="btn btn-brass" onclick="window.location.href='404.html'">+ Book Meeting</button>
+        </div>
+        
+        <div id="meetingFormPanel" style="display:none;" class="dash-panel">
+          <div class="inline-form">
+            <div class="field">
+              <label for="meetingTitle">Meeting Title</label>
+              <input type="text" id="meetingTitle" placeholder="e.g. Q4 margin models calibration..." style="background:var(--paper-dark); border:1px solid var(--line); color:var(--ink); padding:10px; width:100%;">
+            </div>
+            <div class="field">
+              <label for="meetingDate">Date & Time</label>
+              <input type="datetime-local" id="meetingDate" style="background:var(--paper-dark); border:1px solid var(--line); color:var(--ink); padding:10px; width:100%;">
+            </div>
+            <div class="field" style="max-width:180px;">
+              <label for="meetingAttendee">Attendee</label>
+              <select id="meetingAttendee" style="background-color: var(--paper-dark); border: 1px solid var(--line); color: var(--ink); padding: 12px 14px; width:100%; cursor:pointer;">
+                <option value="Sarah Miller">Sarah Miller (Client)</option>
+                <option value="Elena Rodriguez">Elena (Engagement Mgr)</option>
+                <option value="Marcus Johnson">Marcus (Supply Chain)</option>
+                <option value="Priya Patel">Priya (Finance Analyst)</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-brass" onclick="consultantBookMeeting()" style="height:45px; align-self: flex-end;">Save</button>
+          </div>
+        </div>
+
+        <div class="dash-panel">
+          <div class="table-container">
+            <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date & Time</th>
+                <th>Meeting / Event</th>
+                <th>Attendee / Lead</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="consultant-schedule-table-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= CONSULTANT DISCUSSION BOARD TAB ================= -->
+      <div id="tab-discussion" class="dash-tab role-consultant-only">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+          <h1 style="font-size: 28px; margin:0;">Internal Team Discussion Board</h1>
+          <span class="mono" style="font-size:12px; color:var(--slate);">Meridian Partners Collaboration</span>
+        </div>
+        <div class="dash-panel">
+          <div class="inline-form" style="align-items: center;">
+            <div class="field">
+              <label for="discussionInput">Post a team update / question...</label>
+              <input type="text" id="discussionInput" placeholder="e.g. Elena: Client approved the WMS scope amendments!..." style="background:var(--paper-dark); border:1px solid var(--line); color:var(--ink); padding:10px; width:100%;">
+            </div>
+            <button type="button" class="btn btn-brass" onclick="consultantAddDiscussionPost()" style="height:45px; margin-top:20px;">Post Update</button>
+          </div>
+          <div class="task-list" id="consultant-discussion-container" style="padding:24px;">
+            <!-- Dynamically populated chat/bulletin updates -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= ADMIN REPORTS TAB ================= -->
+      <div id="tab-reports-admin" class="dash-tab role-admin-only">
+        <h1 style="margin-bottom: 24px; font-size: 28px;">Security & System Audits</h1>
+        
+        <div class="folder-grid">
+          <div class="folder-card">
+            <svg class="folder-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            <div>
+              <div style="font-weight:500; font-size:14px;">Database Dumps</div>
+              <div style="font-size:11px; color:var(--slate);">7 Backups</div>
+            </div>
+          </div>
+          <div class="folder-card">
+            <svg class="folder-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            <div>
+              <div style="font-weight:500; font-size:14px;">Access Logs</div>
+              <div style="font-size:11px; color:var(--slate);">30 Files</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-list">
+          <div class="report-item">
+            <div class="report-info">
+              <div class="report-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>
+              <div>
+                <div class="report-title">Weekly System Vulnerability Scan - Jul 19.pdf</div>
+                <div class="report-meta">Uploaded Today • 0.8 MB • Security Scan</div>
+              </div>
+            </div>
+            <button class="btn" onclick="window.location.href='404.html'" style="padding: 8px 16px; font-size: 13px; background: transparent; border: 1px solid var(--line);">Download</button>
+          </div>
+          <div class="report-item">
+            <div class="report-info">
+              <div class="report-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>
+              <div>
+                <div class="report-title">Database Dump stackly_prod_replica_20260719.sql</div>
+                <div class="report-meta">Uploaded Today • 244 MB • Backups</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= ADMIN API INTEGRATION TAB ================= -->
+      <div id="tab-api-panel" class="dash-tab role-admin-only">
+        <div class="dash-section-header">
+          <h1 style="font-size: 28px; margin:0;">API Integrations Control Panel</h1>
+          <span class="mono" style="font-size:12px; color:var(--slate);" id="api-active-count">3 Active Connections</span>
+        </div>
+        <div class="dash-panel">
+          <div class="inline-form">
+            <div class="field">
+              <label for="apiName">API / Service Name</label>
+              <input type="text" id="apiName" placeholder="e.g. Mailgun Notification Service..." style="background:var(--paper-dark); border:1px solid var(--line); color:var(--ink); padding:10px; width:100%;">
+            </div>
+            <div class="field">
+              <label for="apiEndpoint">Base Endpoint URI</label>
+              <input type="text" id="apiEndpoint" placeholder="https://api.mailgun.net/v3..." style="background:var(--paper-dark); border:1px solid var(--line); color:var(--ink); padding:10px; width:100%;">
+            </div>
+            <div class="field dash-capped-field">
+              <label for="apiStatus">Initial Status</label>
+              <select id="apiStatus" style="background-color: var(--paper-dark); border: 1px solid var(--line); color: var(--ink); padding: 12px 14px; width:100%; cursor:pointer;">
+                <option value="Active">Active</option>
+                <option value="Degraded">Degraded</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-brass dash-add-btn" onclick="adminAddApi()">+ Add Connection</button>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+            <thead>
+              <tr>
+                <th>Service Name</th>
+                <th>Base Endpoint</th>
+                <th>Avg Latency</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-api-table-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= ADMIN SERVER NODES TAB ================= -->
+      <div id="tab-nodes" class="dash-tab role-admin-only">
+        <h1 style="margin-bottom: 24px; font-size: 28px;">Core System Server Nodes</h1>
+        <div class="dash-panel">
+          <div class="dash-panel-header">
+            <div class="dash-panel-title">Active Server Clusters</div>
+            <span class="mono" style="font-size:12px; color:var(--slate);">All nodes operational</span>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+            <thead>
+              <tr>
+                <th>Node Identifier</th>
+                <th>Region</th>
+                <th>Memory Load</th>
+                <th>Disk Space</th>
+                <th>Status</th>
+                <th>Control Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-nodes-table-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= ADMIN DATABASE PERFORMANCE TAB ================= -->
+      <div id="tab-database" class="dash-tab role-admin-only">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+          <h1 style="font-size: 28px; margin:0;">Database Performance & Queries</h1>
+          <button class="btn btn-brass" onclick="adminPurgeQueryCache()">Purge Query Cache</button>
+        </div>
+        <div class="panel-grid">
+          <div class="dash-panel" style="margin-bottom:0; grid-column: span 1;">
+            <div class="dash-panel-header"><div class="dash-panel-title">Cache Statistics</div></div>
+            <div style="padding: 24px; display:flex; flex-direction:column; gap:16px;">
+              <div>
+                <div style="font-size:12px; color:var(--slate); font-family:'IBM Plex Mono', monospace;">CACHE HIT RATE</div>
+                <div style="font-size:36px; font-family:'Fraunces', serif; color:var(--brass-bright); margin-top:4px;" id="db-hit-rate">89.2%</div>
+              </div>
+              <div>
+                <div style="font-size:12px; color:var(--slate); font-family:'IBM Plex Mono', monospace;">TOTAL INDEXED QUERIES</div>
+                <div style="font-size:24px; font-family:'Fraunces', serif; margin-top:4px;">1,424,912</div>
+              </div>
+              <div id="cache-purge-banner" style="display:none; padding:10px; border-radius:4px; font-size:12.5px; text-align:center;"></div>
+            </div>
+          </div>
+          <div class="dash-panel" style="margin-bottom:0; grid-column: span 1;">
+            <div class="dash-panel-header"><div class="dash-panel-title">Running Query Categories</div></div>
+            <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Query Category</th>
+                  <th>Avg Execution Time</th>
+                  <th>Frequency</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight:500;">User Session Resolvers</td>
+                  <td style="font-family:'IBM Plex Mono', monospace;">1.2 ms</td>
+                  <td>High</td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500;">Project KPI Aggregators</td>
+                  <td style="font-family:'IBM Plex Mono', monospace;">14.5 ms</td>
+                  <td>Medium</td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500;">Secure File Vault Lookups</td>
+                  <td style="font-family:'IBM Plex Mono', monospace;">8.4 ms</td>
+                  <td>Low</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+        </div>
+      </div>
+</div>
+  </div>
+</div>
+
+<script src="validation.js"></script>
+<script>
+  // Route guard & Session initialization
+  const userRole = localStorage.getItem("meridian_role") || "client";
+  const userName = localStorage.getItem("meridian_name") || "Sarah Miller";
+  const userEmail = localStorage.getItem("meridian_email") || "sarah.miller@corrigan.com";
+
+  // Apply role attribute to body for CSS visibility controls
+  document.body.setAttribute("data-role", userRole);
+
+  // Set personalized headers
+  const headerProj = document.getElementById("header-project");
+  const headerSub = document.getElementById("header-subtitle");
+  const headerUser = document.getElementById("header-username");
+  const headerEmail = document.getElementById("header-useremail");
+
+  if (userRole === "client") {
+    if (headerProj) headerProj.textContent = "Corrigan Health Group";
+    if (headerSub) headerSub.textContent = "PHASE 2: OPERATIONAL ROLLOUT";
+    if (headerUser) headerUser.textContent = userName;
+    if (headerEmail) headerEmail.textContent = userEmail;
+  } else if (userRole === "consultant") {
+    if (headerProj) headerProj.textContent = "Meridian Partners Portal";
+    if (headerSub) headerSub.textContent = "PORTFOLIO OPERATIONS & TRACKING";
+    if (headerUser) headerUser.textContent = userName;
+    if (headerEmail) headerEmail.textContent = userEmail;
+  } else if (userRole === "admin") {
+    if (headerProj) headerProj.textContent = "Stackly Administrator";
+    if (headerSub) headerSub.textContent = "SYSTEM OPERATION & CONTROL PANEL";
+    if (headerUser) headerUser.textContent = userName;
+    if (headerEmail) headerEmail.textContent = userEmail;
+  }
+
+  // Route Guard Check
+  if (localStorage.getItem("meridian_session") !== "active") {
+    window.location.href = "login.html";
+  }
+
+  // Toast Notification System
+  window.showToast = function(message, type = 'success') {
+    let toastContainer = document.getElementById("dash-toast-container");
+    if (!toastContainer) {
+      toastContainer = document.createElement("div");
+      toastContainer.id = "dash-toast-container";
+      toastContainer.style.cssText = "position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:10px; pointer-events:none;";
+      document.body.appendChild(toastContainer);
+    }
+
+    const toast = document.createElement("div");
+    const isError = type === 'error';
+    const bgColor = isError ? "var(--error-bg)" : "var(--success-bg)";
+    const textColor = isError ? "var(--error)" : "var(--success)";
+    const borderColor = isError ? "var(--error)" : "var(--success)";
+
+    toast.style.cssText = `background:${bgColor}; color:${textColor}; border:1px solid ${borderColor}; padding:14px 20px; border-radius:6px; font-size:13.5px; font-weight:500; display:flex; align-items:center; gap:10px; box-shadow:0 10px 30px rgba(0,0,0,0.5); transform:translateY(20px); opacity:0; transition:all 0.3s cubic-bezier(0.16,1,0.3,1); pointer-events:auto; font-family:'Inter',sans-serif;`;
+    
+    const icon = isError 
+      ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`
+      : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
+
+    toast.innerHTML = `${icon}<span>${message}</span>`;
+    toastContainer.appendChild(toast);
+
+    requestAnimationFrame(() => {
+      toast.style.transform = "translateY(0)";
+      toast.style.opacity = "1";
+    });
+
+    setTimeout(() => {
+      toast.style.transform = "translateY(10px)";
+      toast.style.opacity = "0";
+      setTimeout(() => toast.remove(), 300);
+    }, 4000);
+  };
+
+  // Client Document Uploader
+  window.triggerClientDocUpload = function() {
+    const input = document.getElementById("client-document-upload");
+    if (input) input.click();
+  };
+
+  window.handleClientDocumentUpload = function(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    const reportList = document.querySelector("#tab-reports-client .report-list");
+    if (reportList) {
+      const item = document.createElement("div");
+      item.className = "report-item action-doc";
+      item.style.borderLeft = "3px solid var(--brass)";
+      item.innerHTML = `
+        <div class="report-info">
+          <div class="report-icon" style="color:var(--brass);"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>
+          <div>
+            <div class="report-title">${file.name}</div>
+            <div class="report-meta">Uploaded Today • ${(file.size / 1024 / 1024).toFixed(1)} MB • Client Vault</div>
+          </div>
+        </div>
+        <button class="btn" onclick="window.location.href='404.html'" style="padding: 8px 16px; font-size: 13px; background: transparent; border: 1px solid var(--line);">Download</button>
+      `;
+      reportList.prepend(item);
+      showToast(`Successfully uploaded "${file.name}" to Vault!`, "success");
+    }
+  };
+
+  // Tab Routing Click Handler
+  const navLinks = document.querySelectorAll('.nav-link');
+  const tabs = document.querySelectorAll('.dash-tab');
+
+  function activateTab(tabId) {
+    // Remove active class from all links and tabs
+    navLinks.forEach(n => n.classList.remove('active'));
+    tabs.forEach(t => t.classList.remove('active'));
+
+    // Find link matching tabId
+    const targetLink = Array.from(navLinks).find(link => link.getAttribute('href') === `#${tabId}`);
+    if (targetLink) {
+      targetLink.classList.add('active');
+    }
+    const targetTab = document.getElementById(tabId);
+    if (targetTab) {
+      targetTab.classList.add('active');
+    }
+    if (window.bindInteractiveCursors) { window.bindInteractiveCursors(); }
+  }
+
+  navLinks.forEach(link => {
+    link.addEventListener('click', e => {
+      const href = link.getAttribute('href');
+      if (!href || !href.startsWith('#')) return; // Allow normal navigation for external links like index.html
+      
+      e.preventDefault();
+      const targetId = href.substring(1);
+      activateTab(targetId);
+      
+      // Close sidebar if open on mobile
+      const sidebar = document.querySelector('.dash-sidebar');
+      const overlay = document.getElementById('dashOverlay');
+      if (sidebar && sidebar.classList.contains('open')) {
+        sidebar.classList.remove('open');
+        if (overlay) {
+          overlay.classList.remove('open');
+          setTimeout(() => { overlay.style.display = 'none'; }, 400);
+        }
+      }
+    });
+  });
+
+  // Ensure first tab of active role is active on load
+  const firstActiveRoleLink = document.querySelector(`.nav-link.role-${userRole}-only`);
+  if (firstActiveRoleLink) {
+    const defaultTabId = firstActiveRoleLink.getAttribute('href').substring(1);
+    activateTab(defaultTabId);
+  }
+
+  // Chart.js Configuration
+  Chart.defaults.color = '#94a3b8'; // Slate
+  Chart.defaults.font.family = "'Inter', sans-serif";
+
+  // consultant hours store helpers
+  function getHoursData() {
+    let list = localStorage.getItem("meridian_hours");
+    if (!list) {
+      // Default time logs
+      const todayStr = new Date().toISOString().split('T')[0];
+      const yesterdayStr = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+      const prevStr = new Date(Date.now() - 86400000 * 3).toISOString().split('T')[0];
+      list = JSON.stringify([
+        { date: prevStr, project: 'Corrigan Health - Supply Chain', hours: 8.5, desc: 'Conducted WMS gap analysis workshop.' },
+        { date: yesterdayStr, project: 'Corrigan Health - Vendor Negotiation', hours: 6.0, desc: 'Reviewed MSA amendments for Tier-1 suppliers.' },
+        { date: todayStr, project: 'Meridian Internal - Proposal Prep', hours: 4.0, desc: 'Drafted Q4 Business Development presentation.' }
+      ]);
+      localStorage.setItem("meridian_hours", list);
+    }
+    return JSON.parse(list);
+  }
+
+  function aggregateHoursByMonth(hours) {
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const monthData = {};
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date();
+      d.setMonth(d.getMonth() - i);
+      const mLabel = monthNames[d.getMonth()] + ' ' + d.getFullYear().toString().substring(2);
+      monthData[mLabel] = 0;
+    }
+    
+    hours.forEach(entry => {
+      const entryDate = new Date(entry.date);
+      if (!isNaN(entryDate)) {
+        const mLabel = monthNames[entryDate.getMonth()] + ' ' + entryDate.getFullYear().toString().substring(2);
+        if (monthData[mLabel] !== undefined) {
+          monthData[mLabel] += parseFloat(entry.hours);
+        }
+      }
+    });
+
+    return {
+      labels: Object.keys(monthData),
+      data: Object.values(monthData)
+    };
+  }
+
+  // Initialize Charts dynamically depending on Role
+  let hoursChartInstance = null;
+
+  if (userRole === "client") {
+    // Margin Line Chart
+    new Chart(document.getElementById('chart-margin'), {
+      type: 'line',
+      data: {
+        labels: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+        datasets: [{
+          label: 'Actual Margin Improvement',
+          data: [120, 190, 300, 450, 520, 600],
+          borderColor: '#ef4444', // Brass
+          backgroundColor: 'rgba(239, 68, 68, 0.1)',
+          borderWidth: 2,
+          tension: 0.4,
+          fill: true,
+          pointBackgroundColor: '#0a0a0a',
+          pointBorderColor: '#ef4444',
+          pointBorderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 6
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { grid: { color: 'rgba(255,255,255,0.05)' }, beginAtZero: true },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+
+    // Resource Donut Chart
+    new Chart(document.getElementById('chart-resource'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Engineering', 'Strategy', 'Design'],
+        datasets: [{
+          data: [55, 30, 15],
+          backgroundColor: ['#ef4444', '#94a3b8', '#334155'],
+          borderWidth: 0,
+          hoverOffset: 4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        cutout: '75%',
+        plugins: {
+          legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true } }
+        }
+      }
+    });
+
+    // Cash Flow Chart (Combination of Net Cash Flow Bar & Cumulative Cash Flow Line)
+    new Chart(document.getElementById('chart-cashflow'), {
+      data: {
+        labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+        datasets: [
+          {
+            type: 'line',
+            label: 'Cumulative Cash Flow',
+            data: [-150, -200, 0, 450],
+            borderColor: '#ef4444',
+            backgroundColor: 'rgba(239, 68, 68, 0.05)',
+            borderWidth: 3,
+            pointBackgroundColor: '#ef4444',
+            pointBorderColor: '#0a0a0a',
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            tension: 0.35,
+            fill: true
+          },
+          {
+            type: 'bar',
+            label: 'Net Cash Flow',
+            data: [-150, -50, 200, 450],
+            backgroundColor: (ctx) => ctx.raw < 0 ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.2)',
+            borderColor: (ctx) => ctx.raw < 0 ? '#ef4444' : '#10b981',
+            borderWidth: 1,
+            borderRadius: 4,
+            barPercentage: 0.5
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top',
+            labels: {
+              color: '#a1a1aa',
+              font: { family: 'IBM Plex Mono', size: 10 },
+              padding: 10,
+              boxWidth: 12
+            }
+          },
+          tooltip: {
+            mode: 'index',
+            intersect: false,
+            callbacks: {
+              label: function(context) {
+                let label = context.dataset.label || '';
+                if (label) {
+                  label += ': ';
+                }
+                if (context.parsed.y !== null) {
+                  label += (context.parsed.y < 0 ? '-$' : '$') + Math.abs(context.parsed.y) + 'k';
+                }
+                return label;
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            grid: {
+              color: 'rgba(255, 255, 255, 0.05)',
+              drawBorder: false
+            },
+            ticks: {
+              color: '#a1a1aa',
+              font: { family: 'IBM Plex Mono', size: 10 },
+              callback: function(value) {
+                return (value < 0 ? '-$' : '$') + Math.abs(value) + 'k';
+              }
+            }
+          },
+          x: {
+            grid: {
+              display: false
+            },
+            ticks: {
+              color: '#a1a1aa',
+              font: { family: 'IBM Plex Mono', size: 10 }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  if (userRole === "consultant") {
+    const hoursData = getHoursData();
+    const monthlyTotals = aggregateHoursByMonth(hoursData);
+
+    // Hours trend chart
+    hoursChartInstance = new Chart(document.getElementById('chart-consultant-hours'), {
+      type: 'line',
+      data: {
+        labels: monthlyTotals.labels,
+        datasets: [{
+          label: 'Hours Logged',
+          data: monthlyTotals.data,
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+          borderWidth: 2,
+          tension: 0.4,
+          fill: true,
+          pointBackgroundColor: '#0a0a0a',
+          pointBorderColor: '#10b981',
+          pointBorderWidth: 2,
+          pointRadius: 4
+        }, {
+          label: 'Monthly Target (140 hrs)',
+          data: Array(monthlyTotals.labels.length).fill(140),
+          borderColor: 'rgba(255, 255, 255, 0.15)',
+          borderWidth: 1.5,
+          borderDash: [5, 5],
+          pointRadius: 0,
+          fill: false
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          y: { grid: { color: 'rgba(255,255,255,0.05)' }, beginAtZero: true },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+
+    // Time/Task Allocation Chart
+    new Chart(document.getElementById('chart-consultant-allocation'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Client Work', 'Internal SOPs', 'Business Development'],
+        datasets: [{
+          data: [65, 20, 15],
+          backgroundColor: ['#10b981', '#94a3b8', '#334155'],
+          borderWidth: 0,
+          hoverOffset: 4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        cutout: '75%',
+        plugins: {
+          legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true } }
+        }
+      }
+    });
+
+    // Analytics Scatter Chart
+    new Chart(document.getElementById('chart-scatter'), {
+      type: 'scatter',
+      data: {
+        datasets: [{
+          label: 'Initiatives',
+          data: [
+            {x: 10, y: 20}, {x: 15, y: 10}, {x: 30, y: 40}, {x: 45, y: 35}, {x: 60, y: 70}
+          ],
+          backgroundColor: '#ef4444',
+          pointRadius: 6,
+          pointHoverRadius: 8
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          x: { title: { display: true, text: 'Implementation Time (Days)' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          y: { title: { display: true, text: 'Cost Reduction ($)' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+        }
+      }
+    });
+
+    // Analytics Radar Chart
+    new Chart(document.getElementById('chart-radar'), {
+      type: 'radar',
+      data: {
+        labels: ['Cost', 'Quality', 'Delivery', 'Compliance', 'Innovation'],
+        datasets: [{
+          label: 'Current Vendors',
+          data: [65, 59, 90, 81, 56],
+          fill: true,
+          backgroundColor: 'rgba(239, 68, 68, 0.2)',
+          borderColor: '#ef4444',
+          pointBackgroundColor: '#ef4444',
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          r: {
+            angleLines: { color: 'rgba(255,255,255,0.1)' },
+            grid: { color: 'rgba(255,255,255,0.1)' },
+            pointLabels: { color: '#94a3b8', font: { size: 12 } },
+            ticks: { display: false }
+          }
+        }
+      }
+    });
+  }
+
+  if (userRole === "admin") {
+    // Server Load performance CPU tracking line chart
+    const cpuLabels = [];
+    const cpuData = [];
+    for(let i=12; i>=0; i--) {
+      let t = new Date();
+      t.setMinutes(t.getMinutes() - i * 5);
+      cpuLabels.push(t.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
+      cpuData.push(10 + Math.floor(Math.random() * 25)); // base CPU load
+    }
+    
+    const adminCpuChart = new Chart(document.getElementById('chart-admin-cpu'), {
+      type: 'line',
+      data: {
+        labels: cpuLabels,
+        datasets: [{
+          label: 'Server CPU Load (%)',
+          data: cpuData,
+          borderColor: '#ef4444',
+          backgroundColor: 'rgba(239, 68, 68, 0.05)',
+          borderWidth: 2,
+          tension: 0.3,
+          fill: true,
+          pointRadius: 0
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          y: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.05)' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+
+    // Simulate real-time CPU updates
+    setInterval(() => {
+      if (document.getElementById('chart-admin-cpu')) {
+        cpuData.shift();
+        cpuData.push(10 + Math.floor(Math.random() * 30));
+        
+        let t = new Date();
+        cpuLabels.shift();
+        cpuLabels.push(t.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
+        
+        adminCpuChart.update();
+      }
+    }, 5000);
+
+    // Admin - User Registration Trend (Bar)
+    new Chart(document.getElementById('chart-admin-signups'), {
+      type: 'bar',
+      data: {
+        labels: ['May', 'Jun', 'Jul'],
+        datasets: [{
+          label: 'New Registrations',
+          data: [28, 45, 62],
+          backgroundColor: '#ef4444',
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          y: { grid: { color: 'rgba(255,255,255,0.05)' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // ================= CONSULTANT MY TASKS FEATURE =================
+  function getTasks() {
+    let list = localStorage.getItem("meridian_tasks");
+    if (!list) {
+      list = JSON.stringify([
+        { id: 1, text: "Prepare supplier compliance documentation review", priority: "high", date: "Jul 22", completed: false },
+        { id: 2, text: "Finalize WMS rollout go-live timeline check", priority: "high", date: "Jul 24", completed: true },
+        { id: 3, text: "Draft steering committee alignment deck v1", priority: "medium", date: "Jul 26", completed: false },
+        { id: 4, text: "SOP audit on distribution center warehouse routes", priority: "low", date: "Aug 02", completed: false }
+      ]);
+      localStorage.setItem("meridian_tasks", list);
+    }
+    return JSON.parse(list);
+  }
+
+  function renderTasks() {
+    const container = document.getElementById("consultant-tasks-container");
+    if (!container) return;
+    
+    const tasks = getTasks();
+    container.innerHTML = "";
+    
+    let completedCount = 0;
+    tasks.forEach(task => {
+      if (task.completed) completedCount++;
+      
+      const item = document.createElement("div");
+      item.className = `task-item ${task.completed ? 'completed' : ''}`;
+      item.innerHTML = `
+        <div class="task-left">
+          <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask(${task.id})">
+          <div class="task-details">
+            <span class="task-text">${task.text}</span>
+            <span class="task-meta">Due ${task.date}</span>
+          </div>
+        </div>
+        <div class="task-right">
+          <span class="priority-badge ${task.priority}">${task.priority}</span>
+        </div>
+      `;
+      container.appendChild(item);
+    });
+
+    // Update KPI
+    const tasksKpi = document.getElementById("consultant-tasks-kpi");
+    const tasksSub = document.getElementById("consultant-tasks-sub");
+    if (tasksKpi) {
+      tasksKpi.textContent = `${completedCount} / ${tasks.length}`;
+    }
+    if (tasksSub) {
+      const pct = tasks.length ? Math.round((completedCount / tasks.length) * 100) : 0;
+      tasksSub.textContent = `${pct}% completion rate`;
+    }
+  }
+
+  window.toggleTask = function(taskId) {
+    const tasks = getTasks();
+    const task = tasks.find(t => t.id === taskId);
+    if (task) {
+      task.completed = !task.completed;
+      localStorage.setItem("meridian_tasks", JSON.stringify(tasks));
+      renderTasks();
+    }
+  }
+
+  window.addNewTask = function() {
+    const input = document.getElementById("taskInput");
+    const priority = document.getElementById("taskPriority");
+    if (!input) return;
+    if (!input.value.trim()) {
+      input.focus();
+      input.style.borderColor = "var(--error)";
+      if (window.showToast) window.showToast("Please enter a task title.", "error");
+      return;
+    }
+    input.style.borderColor = "var(--line)";
+
+    const tasks = getTasks();
+    const newTask = {
+      id: Date.now(),
+      text: input.value.trim(),
+      priority: priority ? priority.value : "medium",
+      date: new Date(Date.now() + 86400000 * 3).toLocaleDateString([], { month: 'short', day: '2-digit' }),
+      completed: false
+    };
+    
+    tasks.unshift(newTask);
+    localStorage.setItem("meridian_tasks", JSON.stringify(tasks));
+    input.value = "";
+    renderTasks();
+    if (window.showToast) window.showToast("New task added successfully!", "success");
+  }
+
+  // ================= CONSULTANT HOURS LOGGER FEATURE =================
+  function renderHours() {
+    const tbody = document.getElementById("hours-table-body");
+    if (!tbody) return;
+
+    const entries = getHoursData();
+    tbody.innerHTML = "";
+
+    let totalHours = 0;
+    entries.forEach(entry => {
+      totalHours += parseFloat(entry.hours);
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td style="font-family:'IBM Plex Mono',monospace;">${entry.date}</td>
+        <td style="font-weight:500;">${entry.project}</td>
+        <td style="font-family:'IBM Plex Mono',monospace;">${entry.hours} hrs</td>
+        <td style="color:var(--slate);">${entry.desc}</td>
+      `;
+      tbody.appendChild(row);
+    });
+
+    // Update KPI
+    const badge = document.getElementById("total-hours-badge");
+    const kpi = document.getElementById("consultant-hours-kpi");
+    if (badge) badge.textContent = `Total: ${totalHours} Hrs`;
+    if (kpi) kpi.textContent = `${totalHours} Hrs`;
+
+    // Update line chart
+    if (hoursChartInstance) {
+      const aggregated = aggregateHoursByMonth(entries);
+      hoursChartInstance.data.labels = aggregated.labels;
+      hoursChartInstance.data.datasets[0].data = aggregated.data;
+      hoursChartInstance.update();
+    }
+  }
+
+  const hoursForm = document.getElementById("hoursForm");
+  if (hoursForm) {
+    document.getElementById("hoursDate").value = new Date().toISOString().split('T')[0];
+    hoursForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const project = document.getElementById("hoursProject").value;
+      const hours = parseFloat(document.getElementById("hoursAmount").value);
+      const date = document.getElementById("hoursDate").value;
+      const desc = document.getElementById("hoursDesc").value.trim();
+
+      if (isNaN(hours) || hours <= 0 || !date || !desc) return;
+
+      const entries = getHoursData();
+      entries.unshift({ date, project, hours, desc });
+      localStorage.setItem("meridian_hours", JSON.stringify(entries));
+
+      hoursForm.reset();
+      document.getElementById("hoursDate").value = new Date().toISOString().split('T')[0];
+      renderHours();
+    });
+  }
+
+  // ================= ADMIN USER MANAGEMENT FEATURE =================
+  function adminGetUsers() {
+    let list = localStorage.getItem("meridian_users");
+    if (!list) {
+      const defaults = [
+        { name: "Sarah Miller", email: "sarah.miller@corrigan.com", phone: "9876543210", role: "client", password: "Password123!" },
+        { name: "Elena Rodriguez", email: "elena.rodriguez@meridian.com", phone: "8765432109", role: "consultant", password: "Password123!" },
+        { name: "Alexander Thorne", email: "alexander@stackly.com", phone: "7654321098", role: "admin", password: "Password123!" },
+        { name: "Marcus Johnson", email: "marcus.j@meridian.com", phone: "6543210987", role: "consultant", password: "Password123!" },
+        { name: "David Chen", email: "david.chen@healthlink.com", phone: "5432109876", role: "client", password: "Password123!" }
+      ];
+      localStorage.setItem("meridian_users", JSON.stringify(defaults));
+      return defaults;
+    }
+    return JSON.parse(list);
+  }
+
+  function adminRenderUsers() {
+    const tbody = document.getElementById("admin-users-table-body");
+    if (!tbody) return;
+
+    const users = adminGetUsers();
+    tbody.innerHTML = "";
+
+    users.forEach((user, idx) => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>
+          <div style="font-weight:500;">${user.name}</div>
+          <div style="font-size:11.5px; color:var(--slate);">${user.email}</div>
+        </td>
+        <td><span class="role-badge ${user.role}">${user.role}</span></td>
+        <td style="font-family:'IBM Plex Mono',monospace; font-size:12.5px;">${user.phone || 'N/A'}</td>
+        <td><span class="status-badge status-track"><div style="width:6px;height:6px;border-radius:50%;background:currentColor;"></div>Active</span></td>
+        <td class="admin-actions">
+          <button class="btn" style="padding:4px 8px; font-size:11px; background:transparent; border-color:var(--error); color:var(--error);" onclick="adminDeleteUser(${idx})">Delete</button>
+        </td>
+      `;
+      tbody.appendChild(row);
+    });
+
+    // Update KPI
+    const usersKpi = document.getElementById("admin-users-kpi");
+    const activeCountSpan = document.getElementById("active-users-count");
+    if (usersKpi) usersKpi.textContent = users.length;
+    if (activeCountSpan) activeCountSpan.textContent = `${users.length} Active Users`;
+  }
+
+  window.adminDeleteUser = function(idx) {
+    const users = adminGetUsers();
+    users.splice(idx, 1);
+    localStorage.setItem("meridian_users", JSON.stringify(users));
+    adminRenderUsers();
+  }
+
+  window.adminAddNewUser = function() {
+    const nameEl = document.getElementById("adminAddName");
+    const emailEl = document.getElementById("adminAddEmail");
+    const roleEl = document.getElementById("adminAddRole");
+
+    let isValid = true;
+    if (!nameEl || !nameEl.value.trim()) {
+      if (nameEl) { nameEl.focus(); nameEl.style.borderColor = "var(--error)"; }
+      isValid = false;
+    } else {
+      nameEl.style.borderColor = "var(--line)";
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailEl || !emailEl.value.trim() || !emailRegex.test(emailEl.value.trim())) {
+      if (emailEl) { emailEl.style.borderColor = "var(--error)"; if (isValid) emailEl.focus(); }
+      isValid = false;
+    } else {
+      emailEl.style.borderColor = "var(--line)";
+    }
+
+    if (!isValid) {
+      if (window.showToast) window.showToast("Please enter a valid user name and email address.", "error");
+      return;
+    }
+
+    const name = nameEl.value.trim();
+    const email = emailEl.value.trim();
+    const role = roleEl ? roleEl.value : "client";
+
+    const users = adminGetUsers();
+    users.unshift({
+      name,
+      email,
+      phone: "9876543210",
+      role,
+      password: "Password123!"
+    });
+
+    localStorage.setItem("meridian_users", JSON.stringify(users));
+
+    nameEl.value = "";
+    emailEl.value = "";
+    adminRenderUsers();
+    if (window.showToast) window.showToast(`New ${role} user "${name}" added successfully!`, "success");
+  }
+
+  // ================= ADMIN SYSTEM CONFIG FEATURE =================
+  window.saveAdminSettings = function() {
+    const banner = document.getElementById("settings-banner");
+    if (!banner) return;
+    
+    banner.style.display = "block";
+    banner.style.background = "var(--success-bg)";
+    banner.style.color = "var(--success)";
+    banner.style.border = "1px solid var(--success)";
+    banner.textContent = "System configuration saved successfully!";
+    
+    setTimeout(() => {
+      banner.style.display = "none";
+    }, 3000);
+  }
+
+  // ================= ADMIN LIVE CONSOLE FEATURE =================
+  const consoleContainer = document.getElementById("console-logs-container");
+  const consoleInput = document.getElementById("consoleInput");
+
+  function addConsoleLog(text, isInput = false) {
+    if (!consoleContainer) return;
+    const logRow = document.createElement("div");
+    if (isInput) {
+      logRow.innerHTML = `<span style="color:#ef4444;">stackly-admin$</span> ${text}`;
+    } else {
+      logRow.textContent = text;
+    }
+    consoleContainer.appendChild(logRow);
+    consoleContainer.scrollTop = consoleContainer.scrollHeight;
+  }
+
+  if (consoleInput) {
+    consoleInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        const cmd = consoleInput.value.trim();
+        consoleInput.value = "";
+        if (!cmd) return;
+
+        addConsoleLog(cmd, true);
+
+        setTimeout(() => {
+          const lowerCmd = cmd.toLowerCase();
+          if (lowerCmd === "/help") {
+            addConsoleLog("Available commands: /status (check health), /clear (clear console), /backup (trigger replica dump), /help (show options)");
+          } else if (lowerCmd === "/clear") {
+            consoleContainer.innerHTML = "";
+            addConsoleLog("[CONSOLE] Log screen cleared.");
+          } else if (lowerCmd === "/status") {
+            addConsoleLog("[SYSTEM] STATUS CHECK:");
+            addConsoleLog("  - Web Server: ONLINE (uptime=174h 12m)");
+            addConsoleLog("  - Database Replica: ONLINE (sync_lag=0.02s)");
+            addConsoleLog("  - API Gateways: NORMAL (error_rate=0.00%)");
+            addConsoleLog("  - Disk Capacity: 54.8 GB free / 100 GB");
+          } else if (lowerCmd === "/backup") {
+            addConsoleLog("[DB] Initializing database dump snapshot...");
+            setTimeout(() => addConsoleLog("[DB] Exporting schemas and collections..."), 500);
+            setTimeout(() => addConsoleLog("[DB] Verification check pass. Snapshot size = 244 MB."), 1000);
+            setTimeout(() => addConsoleLog("[SYSTEM] Backup synced. stackly_prod_replica_sync.sql verified."), 1500);
+          } else {
+            addConsoleLog(`[CONSOLE] Command not recognized: "${cmd}". Type /help for options.`);
+          }
+        }, 300);
+      }
+    });
+  }
+
+  // Simulated log stream
+  const mockLogMessages = [
+    "[INFO] Query cache hit rate: 89.2% over last 100 requests.",
+    "[INFO] Cron Sync_Backups verification check passed.",
+    "[SEC] Access log audited. 0 failed authorization attempts.",
+    "[INFO] Garbage collector reclaimed 12.4 MB of unreferenced structures.",
+    "[STATS] Database connection pool usage: 12 active, 48 idle.",
+    "[INFO] API gateway dispatched request to microservice 'InventoryFlowEngine'.",
+    "[SEC] SSL/TLS handshake renewed for *.stackly.com."
+  ];
+
+  setInterval(() => {
+    if (userRole === "admin" && consoleContainer) {
+      const toggleLogging = document.getElementById("toggle-logging");
+      if (!toggleLogging || toggleLogging.checked) {
+        const randMsg = mockLogMessages[Math.floor(Math.random() * mockLogMessages.length)];
+        const time = new Date().toLocaleTimeString();
+        addConsoleLog(`[${time}] ${randMsg}`);
+      }
+    }
+  }, 4000);
+
+  // ================= CLIENT RISKS & ISSUES LOG FEATURE =================
+  function clientGetRisks() {
+    let list = localStorage.getItem("meridian_risks");
+    if (!list) {
+      list = JSON.stringify([
+        { id: 1, text: "Delayed compliance documentation from Tier 2 suppliers", severity: "high", status: "Open", mitigation: "Establish weekly escalation syncs with supplier management." },
+        { id: 2, text: "WMS rollout minor software configuration conflicts", severity: "medium", status: "Managed", mitigation: "Procured supplementary sandbox licenses for local testing." },
+        { id: 3, text: "Slight logistics timeline adjustments due to regional shipping bottlenecks", severity: "low", status: "Managed", mitigation: "Diversified shipping routes to secondary ports." }
+      ]);
+      localStorage.setItem("meridian_risks", list);
+    }
+    return JSON.parse(list);
+  }
+
+  function clientRenderRisks() {
+    const tbody = document.getElementById("client-risks-table-body");
+    if (!tbody) return;
+
+    const risks = clientGetRisks();
+    tbody.innerHTML = "";
+
+    let criticalCount = 0;
+    let managedCount = 0;
+
+    risks.forEach(risk => {
+      if (risk.severity === "high") {
+        criticalCount++;
+      } else {
+        managedCount++;
+      }
+
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td style="font-weight:500;">${risk.text}</td>
+        <td><span class="priority-badge ${risk.severity}">${risk.severity === 'high' ? 'Critical' : risk.severity === 'medium' ? 'Moderate' : 'Low Risk'}</span></td>
+        <td><span class="status-badge ${risk.status === 'Open' ? 'status-risk' : 'status-track'}"><div style="width:6px;height:6px;border-radius:50%;background:currentColor;"></div>${risk.status}</span></td>
+        <td style="color:var(--slate);">${risk.mitigation}</td>
+      `;
+      tbody.appendChild(row);
+    });
+
+    const activeRisksBadge = document.getElementById("active-risks-count");
+    if (activeRisksBadge) {
+      activeRisksBadge.textContent = `${criticalCount} Critical, ${managedCount} Managed`;
+    }
+  }
+
+  window.clientAddRisk = function() {
+    const titleEl = document.getElementById("riskTitle");
+    const severityEl = document.getElementById("riskSeverity");
+
+    if (!titleEl || !titleEl.value.trim()) return;
+
+    const text = titleEl.value.trim();
+    const severity = severityEl.value;
+
+    const risks = clientGetRisks();
+    risks.unshift({
+      id: Date.now(),
+      text: text,
+      severity: severity,
+      status: "Open",
+      mitigation: "Assigned for review. Immediate team mitigation assessment ongoing."
+    });
+
+    localStorage.setItem("meridian_risks", JSON.stringify(risks));
+    titleEl.value = "";
+    clientRenderRisks();
+  }
+
+  // ================= CLIENT TEAM MESSAGING FEATURE =================
+  const defaultChats = {
+    elena: [
+      { sender: "elena", text: "Hi Sarah, how can I help you today?", time: "09:30 AM" },
+      { sender: "client", text: "Hi Elena, can we verify the status of the WMS documentation?", time: "09:42 AM" },
+      { sender: "elena", text: "Certainly! The WMS gap analysis is complete and uploaded in the Strategy folder on your Reports tab. We are on track for the tech deployment on Oct 14.", time: "09:45 AM" }
+    ],
+    marcus: [
+      { sender: "marcus", text: "Hey Sarah, Marcus here. Supply chain optimization metrics are looking solid. Any concerns on the renegotiation?", time: "Yesterday" },
+      { sender: "client", text: "Thanks Marcus. I noticed some Tier-2 delay warnings. Do we have mitigations?", time: "Yesterday" },
+      { sender: "marcus", text: "Yes, we are escalating compliance audits. I will provide an update at the steering review.", time: "Yesterday" }
+    ],
+    priya: [
+      { sender: "priya", text: "Hello! Priya here. The cumulative cash flow model has been updated in the Financial Impact section.", time: "Friday" }
+    ]
+  };
+
+  function getChats() {
+    let store = localStorage.getItem("meridian_chats");
+    if (!store) {
+      localStorage.setItem("meridian_chats", JSON.stringify(defaultChats));
+      return defaultChats;
+    }
+    return JSON.parse(store);
+  }
+
+  function renderClientChat() {
+    const container = document.getElementById("chatHistoryContainer");
+    const recipientSelect = document.getElementById("messageRecipient");
+    if (!container || !recipientSelect) return;
+
+    const recipient = recipientSelect.value;
+    const chats = getChats();
+    const chatHistory = chats[recipient] || [];
+
+    container.innerHTML = "";
+
+    chatHistory.forEach(msg => {
+      const bubble = document.createElement("div");
+      bubble.className = `chat-bubble ${msg.sender === 'client' ? 'sent' : 'received'}`;
+      bubble.innerHTML = `
+        <div>${msg.text}</div>
+        <div class="chat-bubble-meta">${msg.time}</div>
+      `;
+      container.appendChild(bubble);
+    });
+
+    container.scrollTop = container.scrollHeight;
+  }
+
+  window.switchChatRecipient = function() {
+    const recipientSelect = document.getElementById("messageRecipient");
+    const inputField = document.getElementById("chatInputField");
+    if (!recipientSelect || !inputField) return;
+
+    const selectedText = recipientSelect.options[recipientSelect.selectedIndex].text.split(" ")[0];
+    inputField.placeholder = `Type your message to ${selectedText}...`;
+    renderClientChat();
+  }
+
+  window.sendClientMessage = function() {
+    const inputField = document.getElementById("chatInputField");
+    const recipientSelect = document.getElementById("messageRecipient");
+    if (!inputField || !recipientSelect || !inputField.value.trim()) return;
+
+    const recipient = recipientSelect.value;
+    const text = inputField.value.trim();
+    const chats = getChats();
+    
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    chats[recipient].push({
+      sender: "client",
+      text: text,
+      time: timeStr
+    });
+
+    localStorage.setItem("meridian_chats", JSON.stringify(chats));
+    inputField.value = "";
+    renderClientChat();
+
+    // Mock a response after 2 seconds
+    setTimeout(() => {
+      const liveChats = getChats();
+      let responseText = "Understood. Let me look into this and get back to you shortly.";
+      if (recipient === "elena") {
+        responseText = "Got it, Sarah. I will check with Marcus and Priya and send you an email confirmation.";
+      } else if (recipient === "marcus") {
+        responseText = "Understood. We are on it. I will keep you posted.";
+      } else if (recipient === "priya") {
+        responseText = "Acknowledged! I will update the models accordingly.";
+      }
+
+      liveChats[recipient].push({
+        sender: recipient,
+        text: responseText,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      localStorage.setItem("meridian_chats", JSON.stringify(liveChats));
+      renderClientChat();
+    }, 2000);
+  }
+
+  const chatInputField = document.getElementById("chatInputField");
+  if (chatInputField) {
+    chatInputField.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        sendClientMessage();
+      }
+    });
+  }
+
+  // ================= CONSULTANT EXPENSES FEATURE =================
+  function getExpenses() {
+    let list = localStorage.getItem("meridian_expenses");
+    if (!list) {
+      list = JSON.stringify([
+        { date: "2026-07-15", category: "Travel & Lodging", amount: 320.00, desc: "Flight to main distribution center." },
+        { date: "2026-07-16", category: "Meals & Entertainment", amount: 75.40, desc: "Dinner with Tier-1 vendor representatives." },
+        { date: "2026-07-17", category: "Software & Subscriptions", amount: 50.00, desc: "Sandbox licensing for database test integrations." }
+      ]);
+      localStorage.setItem("meridian_expenses", list);
+    }
+    return JSON.parse(list);
+  }
+
+  function renderExpenses() {
+    const tbody = document.getElementById("expenses-table-body");
+    if (!tbody) return;
+
+    const entries = getExpenses();
+    tbody.innerHTML = "";
+
+    let total = 0;
+    entries.forEach(entry => {
+      total += parseFloat(entry.amount);
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td style="font-family:'IBM Plex Mono',monospace;">${entry.date}</td>
+        <td style="font-weight:500;">${entry.category}</td>
+        <td style="font-family:'IBM Plex Mono',monospace;">$${parseFloat(entry.amount).toFixed(2)}</td>
+        <td style="color:var(--slate);">${entry.desc}</td>
+      `;
+      tbody.appendChild(row);
+    });
+
+    const badge = document.getElementById("total-expenses-badge");
+    if (badge) {
+      badge.textContent = `Total Submitted: $${total.toFixed(2)}`;
+    }
+  }
+
+  const expensesForm = document.getElementById("expensesForm");
+  if (expensesForm) {
+    document.getElementById("expenseDate").value = new Date().toISOString().split('T')[0];
+    expensesForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const category = document.getElementById("expenseCategory").value;
+      const amount = parseFloat(document.getElementById("expenseAmount").value);
+      const date = document.getElementById("expenseDate").value;
+      const desc = document.getElementById("expenseDesc").value.trim();
+
+      if (isNaN(amount) || amount <= 0 || !date || !desc) return;
+
+      const entries = getExpenses();
+      entries.unshift({ date, category, amount, desc });
+      localStorage.setItem("meridian_expenses", JSON.stringify(entries));
+
+      expensesForm.reset();
+      document.getElementById("expenseDate").value = new Date().toISOString().split('T')[0];
+      renderExpenses();
+    });
+  }
+
+  // ================= CONSULTANT TEAM SCHEDULE FEATURE =================
+  function getMeetings() {
+    let list = localStorage.getItem("meridian_meetings");
+    if (!list) {
+      list = JSON.stringify([
+        { datetime: "2026-07-21T10:00", title: "Vendor Alignment Meeting", attendee: "Sarah Miller", status: "Confirmed" },
+        { datetime: "2026-07-23T14:30", title: "Sprint 4 Status Review", attendee: "Elena Rodriguez", status: "Scheduled" },
+        { datetime: "2026-07-24T11:00", title: "WMS Architecture Walkthrough", attendee: "Marcus Johnson", status: "Scheduled" }
+      ]);
+      localStorage.setItem("meridian_meetings", list);
+    }
+    return JSON.parse(list);
+  }
+
+  function renderMeetings() {
+    const tbody = document.getElementById("consultant-schedule-table-body");
+    if (!tbody) return;
+
+    const meetings = getMeetings();
+    tbody.innerHTML = "";
+
+    meetings.forEach(mtg => {
+      const d = new Date(mtg.datetime);
+      const formattedDate = d.toLocaleString([], { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td style="font-family:'IBM Plex Mono',monospace;">${formattedDate}</td>
+        <td style="font-weight:500;">${mtg.title}</td>
+        <td>${mtg.attendee}</td>
+        <td><span class="status-badge ${mtg.status === 'Confirmed' ? 'status-track' : 'status-pending'}"><div style="width:6px;height:6px;border-radius:50%;background:currentColor;"></div>${mtg.status}</span></td>
+      `;
+      tbody.appendChild(row);
+    });
+  }
+
+  window.consultantShowMeetingForm = function() {
+    const panel = document.getElementById("meetingFormPanel");
+    if (!panel) return;
+    panel.style.display = panel.style.display === "none" ? "block" : "none";
+  }
+
+  window.consultantBookMeeting = function() {
+    const titleEl = document.getElementById("meetingTitle");
+    const dateEl = document.getElementById("meetingDate");
+    const attendeeEl = document.getElementById("meetingAttendee");
+
+    let isValid = true;
+    if (!titleEl || !titleEl.value.trim()) {
+      if (titleEl) { titleEl.focus(); titleEl.style.borderColor = "var(--error)"; }
+      isValid = false;
+    } else {
+      titleEl.style.borderColor = "var(--line)";
+    }
+
+    if (!dateEl || !dateEl.value) {
+      if (dateEl) { dateEl.style.borderColor = "var(--error)"; }
+      isValid = false;
+    } else {
+      dateEl.style.borderColor = "var(--line)";
+    }
+
+    if (!isValid) {
+      if (window.showToast) window.showToast("Please fill in meeting title and date/time.", "error");
+      return;
+    }
+
+    const title = titleEl.value.trim();
+    const datetime = dateEl.value;
+    const attendee = attendeeEl ? attendeeEl.value : "Client Lead";
+
+    const meetings = getMeetings();
+    meetings.push({
+      datetime,
+      title,
+      attendee,
+      status: "Confirmed"
+    });
+
+    meetings.sort((a,b) => new Date(a.datetime) - new Date(b.datetime));
+    localStorage.setItem("meridian_meetings", JSON.stringify(meetings));
+
+    titleEl.value = "";
+    dateEl.value = "";
+    const formPanel = document.getElementById("meetingFormPanel");
+    if (formPanel) formPanel.style.display = "none";
+    renderMeetings();
+    if (window.showToast) window.showToast(`Meeting "${title}" saved to schedule!`, "success");
+  }
+
+  // ================= CONSULTANT TEAM DISCUSSION FEATURE =================
+  function getDiscussionPosts() {
+    let list = localStorage.getItem("meridian_discussions");
+    if (!list) {
+      list = JSON.stringify([
+        { id: 1, text: "Elena: Team, the client approved the Q3 margin diagnostic! Great job everyone.", time: "Today, 08:30 AM" },
+        { id: 2, text: "Marcus: I'm updating the Tier-2 supplier logs today. Priya, can you double-check the cost sheets?", time: "Yesterday, 04:15 PM" },
+        { id: 3, text: "Priya: Cost sheets are verified and backup synced. Ready for review.", time: "Yesterday, 05:00 PM" }
+      ]);
+      localStorage.setItem("meridian_discussions", list);
+    }
+    return JSON.parse(list);
+  }
+
+  function renderDiscussion() {
+    const container = document.getElementById("consultant-discussion-container");
+    if (!container) return;
+
+    const posts = getDiscussionPosts();
+    container.innerHTML = "";
+
+    posts.forEach(post => {
+      const item = document.createElement("div");
+      item.className = "task-item";
+      item.style.borderLeft = "3px solid var(--brass)";
+      item.innerHTML = `
+        <div class="task-left">
+          <div class="task-details">
+            <span class="task-text">${post.text}</span>
+            <span class="task-meta">${post.time}</span>
+          </div>
+        </div>
+      `;
+      container.appendChild(item);
+    });
+  }
+
+  window.consultantAddDiscussionPost = function() {
+    const input = document.getElementById("discussionInput");
+    if (!input) return;
+    if (!input.value.trim()) {
+      input.focus();
+      input.style.borderColor = "var(--error)";
+      if (window.showToast) window.showToast("Please type an update to post.", "error");
+      return;
+    }
+    input.style.borderColor = "var(--line)";
+
+    const posts = getDiscussionPosts();
+    const text = input.value.trim();
+    const displayName = (typeof userName !== "undefined" && userName) ? userName.split(" ")[0] : "Consultant";
+    
+    posts.unshift({
+      id: Date.now(),
+      text: `${displayName}: ${text}`,
+      time: "Just now"
+    });
+
+    localStorage.setItem("meridian_discussions", JSON.stringify(posts));
+    input.value = "";
+    renderDiscussion();
+    if (window.showToast) window.showToast("Discussion post updated!", "success");
+  }
+
+  const discussionInput = document.getElementById("discussionInput");
+  if (discussionInput) {
+    discussionInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        consultantAddDiscussionPost();
+      }
+    });
+  }
+
+  // ================= ADMIN API CONNECTIONS FEATURE =================
+  function adminGetApis() {
+    let list = localStorage.getItem("meridian_apis");
+    if (!list) {
+      list = JSON.stringify([
+        { name: "Mailgun Notification Gateway", endpoint: "https://api.mailgun.net/v3/messages", latency: "142ms", status: "Active" },
+        { name: "AWS S3 Secure Backup Store", endpoint: "https://s3.us-east-1.amazonaws.com/stackly-backups", latency: "88ms", status: "Active" },
+        { name: "Stripe Payment Processor Portal", endpoint: "https://api.stripe.com/v1/charges", latency: "214ms", status: "Degraded" }
+      ]);
+      localStorage.setItem("meridian_apis", list);
+    }
+    return JSON.parse(list);
+  }
+
+  function adminRenderApis() {
+    const tbody = document.getElementById("admin-api-table-body");
+    if (!tbody) return;
+
+    const apis = adminGetApis();
+    tbody.innerHTML = "";
+
+    let activeCount = 0;
+    apis.forEach((api, idx) => {
+      if (api.status === "Active") activeCount++;
+
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td style="font-weight:500;">${api.name}</td>
+        <td style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--slate);">${api.endpoint}</td>
+        <td style="font-family:'IBM Plex Mono',monospace; font-size:12.5px;">${api.latency}</td>
+        <td><span class="status-badge ${api.status === 'Active' ? 'status-track' : api.status === 'Degraded' ? 'status-pending' : api.status === 'Inactive' ? 'status-risk' : 'status-risk'}"><div style="width:6px;height:6px;border-radius:50%;background:currentColor;"></div>${api.status}</span></td>
+        <td class="admin-actions">
+          <button class="btn" style="padding:4px 8px; font-size:11px; background:transparent; border-color:var(--error); color:var(--error);" onclick="adminDeleteApi(${idx})">Delete</button>
+        </td>
+      `;
+      tbody.appendChild(row);
+    });
+
+    const activeCountBadge = document.getElementById("api-active-count");
+    if (activeCountBadge) {
+      activeCountBadge.textContent = `${activeCount} Active Connections`;
+    }
+  }
+
+  window.adminAddApi = function() {
+    const nameEl = document.getElementById("apiName");
+    const endpointEl = document.getElementById("apiEndpoint");
+    const statusEl = document.getElementById("apiStatus");
+
+    let isValid = true;
+    if (!nameEl || !nameEl.value.trim()) {
+      if (nameEl) { nameEl.focus(); nameEl.style.borderColor = "var(--error)"; }
+      isValid = false;
+    } else {
+      nameEl.style.borderColor = "var(--line)";
+    }
+
+    if (!endpointEl || !endpointEl.value.trim()) {
+      if (endpointEl) { endpointEl.style.borderColor = "var(--error)"; if (isValid) endpointEl.focus(); }
+      isValid = false;
+    } else {
+      endpointEl.style.borderColor = "var(--line)";
+    }
+
+    if (!isValid) {
+      if (window.showToast) window.showToast("Please enter API name and base endpoint URI.", "error");
+      return;
+    }
+
+    const name = nameEl.value.trim();
+    const endpoint = endpointEl.value.trim();
+    const status = statusEl ? statusEl.value : "Active";
+
+    const apis = adminGetApis();
+    apis.push({
+      name,
+      endpoint,
+      latency: `${40 + Math.floor(Math.random() * 200)}ms`,
+      status
+    });
+
+    localStorage.setItem("meridian_apis", JSON.stringify(apis));
+
+    nameEl.value = "";
+    endpointEl.value = "";
+    adminRenderApis();
+    if (window.showToast) window.showToast(`API connection "${name}" added successfully!`, "success");
+  }
+
+  window.adminDeleteApi = function(idx) {
+    const apis = adminGetApis();
+    apis.splice(idx, 1);
+    localStorage.setItem("meridian_apis", JSON.stringify(apis));
+    adminRenderApis();
+  }
+
+  // ================= ADMIN SERVER CLUSTER NODES FEATURE =================
+  function adminGetNodes() {
+    let list = localStorage.getItem("meridian_nodes");
+    if (!list) {
+      list = JSON.stringify([
+        { id: "Node-US-East-Primary", region: "Virginia, USA", ram: "42%", disk: "45.2 GB / 100 GB", status: "Online" },
+        { id: "Node-EU-West-Secondary", region: "Frankfurt, GER", ram: "18%", disk: "24.8 GB / 100 GB", status: "Online" },
+        { id: "Node-AP-South-Backup", region: "Mumbai, IND", ram: "12%", disk: "12.1 GB / 100 GB", status: "Standby" }
+      ]);
+      localStorage.setItem("meridian_nodes", list);
+    }
+    return JSON.parse(list);
+  }
+
+  function adminRenderNodes() {
+    const tbody = document.getElementById("admin-nodes-table-body");
+    if (!tbody) return;
+
+    const nodes = adminGetNodes();
+    tbody.innerHTML = "";
+
+    nodes.forEach((node, idx) => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td style="font-weight:500;">${node.id}</td>
+        <td>${node.region}</td>
+        <td style="font-family:'IBM Plex Mono',monospace;">${node.ram}</td>
+        <td style="font-family:'IBM Plex Mono',monospace; font-size:12.5px;">${node.disk}</td>
+        <td><span class="status-badge ${node.status === 'Online' ? 'status-track' : node.status === 'Standby' ? 'status-pending' : 'status-risk'}" id="node-badge-${idx}"><div style="width:6px;height:6px;border-radius:50%;background:currentColor;"></div>${node.status}</span></td>
+        <td class="admin-actions">
+          <button class="btn" style="padding:4px 8px; font-size:11px; background:transparent; border-color:var(--line); color:var(--ink);" id="node-btn-${idx}" onclick="adminRebootNode(${idx})">Reboot</button>
+        </td>
+      `;
+      tbody.appendChild(row);
+    });
+  }
+
+  window.adminRebootNode = function(idx) {
+    const badge = document.getElementById(`node-badge-${idx}`);
+    const btn = document.getElementById(`node-btn-${idx}`);
+    if (!badge || !btn) return;
+
+    btn.disabled = true;
+    badge.className = "status-badge status-pending";
+    badge.innerHTML = `<div style="width:6px;height:6px;border-radius:50%;background:currentColor;"></div>Rebooting...`;
+
+    setTimeout(() => {
+      badge.className = "status-badge status-track";
+      badge.innerHTML = `<div style="width:6px;height:6px;border-radius:50%;background:currentColor;"></div>Online`;
+      btn.disabled = false;
+    }, 3000);
+  }
+
+  // ================= ADMIN DATABASE PERFORMANCE FEATURE =================
+  window.adminPurgeQueryCache = function() {
+    const banner = document.getElementById("cache-purge-banner");
+    const hitRate = document.getElementById("db-hit-rate");
+    if (!banner || !hitRate) return;
+
+    banner.style.display = "block";
+    banner.style.background = "var(--success-bg)";
+    banner.style.color = "var(--success)";
+    banner.style.border = "1px solid var(--success)";
+    banner.textContent = "Purging query cache...";
+
+    setTimeout(() => {
+      banner.textContent = "Query cache purged successfully!";
+      hitRate.textContent = "99.8%";
+      setTimeout(() => {
+        banner.style.display = "none";
+      }, 2000);
+    }, 1500);
+  }
+
+  // Form Keypress Listeners (Enter key support)
+  const taskInputEl = document.getElementById("taskInput");
+  if (taskInputEl) {
+    taskInputEl.addEventListener("keypress", (e) => { if (e.key === "Enter") addNewTask(); });
+  }
+  const adminEmailEl = document.getElementById("adminAddEmail");
+  if (adminEmailEl) {
+    adminEmailEl.addEventListener("keypress", (e) => { if (e.key === "Enter") adminAddNewUser(); });
+  }
+  const apiEndpointEl = document.getElementById("apiEndpoint");
+  if (apiEndpointEl) {
+    apiEndpointEl.addEventListener("keypress", (e) => { if (e.key === "Enter") adminAddApi(); });
+  }
+
+  // Initialize Lists on load
+  if (userRole === "client") {
+    clientRenderRisks();
+    renderClientChat();
+    switchChatRecipient();
+  }
+  if (userRole === "consultant") {
+    renderTasks();
+    renderHours();
+    renderExpenses();
+    renderMeetings();
+    renderDiscussion();
+  }
+  if (userRole === "admin") {
+    adminRenderUsers();
+    adminRenderApis();
+    adminRenderNodes();
+  }
+</script>
+
+<script src="cursor.js"></script>
+<script>
+    const els = document.querySelectorAll('.reveal');
+    let delayCounter = 0;
+    let resetTimer = null;
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ 
+        if(e.isIntersecting){ 
+          const delay = delayCounter * 150;
+          e.target.style.transitionDelay = '0ms';
+          setTimeout(() => {
+            e.target.classList.add('in'); 
+          }, delay);
+          io.unobserve(e.target);
+          delayCounter++;
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => { delayCounter = 0; }, 100);
+        } 
+      });
+    },{threshold:0.15});
+    els.forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

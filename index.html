@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stackly — Operational Strategy Consulting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* ============ HERO ============ */
+  .hero{
+    padding:76px 0 100px;
+    border-bottom:1px solid var(--line);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    object-fit: cover;
+    opacity: 1; /* Make video fully opaque */
+  }
+  .hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* Gradient: darker on the left to read text, fading to almost transparent on the right so the video shines */
+    background: linear-gradient(to right, rgba(10,10,10,0.90) 0%, rgba(10,10,10,0.60) 45%, rgba(10,10,10,0.15) 100%);
+    z-index: -1;
+  }
+  .hero-grid{display:grid;grid-template-columns:1.05fr 0.95fr;gap:64px;align-items:end; position:relative; z-index:2;}
+  @media (max-width:980px){.hero-grid{grid-template-columns:1fr;gap:48px;}}
+  .eyebrow{
+    font-size:12px;color:var(--brass);
+    display:flex;align-items:center;gap:10px;margin-bottom:26px;
+  }
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--brass);}
+  .hero h1{font-size:clamp(38px,5.4vw,64px);max-width:12ch;}
+  .hero h1 em{font-style:normal;color:var(--brass);}
+  .hero-sub{margin-top:26px;max-width:46ch;color:var(--ink-soft);font-size:17px;}
+  .hero-actions{display:flex;gap:16px;margin-top:38px;flex-wrap:wrap;}
+  .hero-note{margin-top:22px;font-size:12.5px;color:var(--slate);}
+
+  /* Exhibit chart */
+  .exhibit{
+    background:var(--ink);color:var(--paper);
+    padding:28px 26px 22px;
+    border:1px solid var(--ink);
+  }
+  .exhibit-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+  .exhibit-title{font-family:'Fraunces',serif;font-size:16px;color:var(--paper);}
+  .exhibit-tag{font-size:10.5px;color:var(--brass-bright);}
+  .exhibit-sub{font-size:12px;color:#9AA5AF;margin-bottom:18px;}
+  .exhibit svg{width:100%;height:auto;overflow:visible;}
+  .exhibit-foot{display:flex;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-dark);}
+  .exhibit-stat b{font-family:'Fraunces',serif;font-size:22px;color:var(--paper);display:block;font-weight:500;}
+  .exhibit-stat span{font-size:10.5px;color:#8F9AA4;}
+
+  .chart-line{fill:none;stroke:var(--brass-bright);stroke-width:2;}
+  .chart-line-ghost{fill:none;stroke:#4B5560;stroke-width:1.5;stroke-dasharray:3 4;}
+  .chart-grid{stroke:#2B333C;stroke-width:1;}
+  .chart-dot{fill:var(--brass-bright);}
+  .chart-label{font-family:'IBM Plex Mono',monospace;font-size:9.5px;fill:#8F9AA4;}
+
+  /* ============ LOGOS STRIP (MARQUEE) ============ */
+  .strip{padding:40px 0;border-bottom:1px solid var(--line); overflow:hidden; background:var(--paper-dark);}
+  .strip-inner{display:flex;align-items:center;white-space:nowrap;width:max-content;animation:marquee-scroll 40s linear infinite;}
+  .strip-inner:hover{animation-play-state:paused;}
+  .strip-item{position:relative; width:340px; height:220px; margin-right:24px; overflow:hidden; border:1px solid var(--line); border-radius:2px;}
+  .strip-item img{width:100%; height:100%; object-fit:cover; transition:transform 0.5s ease;}
+  .strip-item:hover img{transform:scale(1.04);}
+  .strip-label-overlay{position:absolute; bottom:16px; left:16px; background:var(--paper); padding:6px 12px; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--brass);}
+  @keyframes marquee-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(calc(-50%)); }
+  }
+
+  /* ============ SECTION SCAFFOLD ============ */
+  section{padding:100px 0;}
+  @media (max-width:640px){section{padding:70px 0;}}
+  .section-head{display:grid;grid-template-columns:0.55fr 1fr;gap:40px;margin-bottom:56px;}
+  @media (max-width:800px){.section-head{grid-template-columns:1fr;gap:18px;}}
+  .section-head .eyebrow{margin-bottom:14px;}
+  .section-head h2{font-size:clamp(28px,3.4vw,40px);}
+  .section-head p{color:var(--slate);font-size:15.5px;max-width:44ch;align-self:end;}
+  .alt{background:var(--paper-dark);}
+
+  /* ============ TENETS (Our Philosophy) ============ */
+  .tenet{
+    display:grid;grid-template-columns:120px 1fr 1.3fr;gap:32px;
+    padding:38px 0;border-bottom:1px solid var(--line);
+    align-items:start;
+  }
+  @media (max-width:800px){.tenet{grid-template-columns:1fr;gap:10px;}}
+  .tenet-label{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--brass);padding-top:6px;}
+  .tenet-name h3{font-size:24px;}
+  .tenet-desc{color:var(--ink-soft);font-size:15px;max-width:52ch;}
+
+  /* ============ APPROACH (real sequence) ============ */
+  .phases{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;border-top:none;padding-top:20px;}
+  @media (max-width:900px){.phases{grid-template-columns:1fr;gap:40px;}}
+  .phase{
+    display:flex;flex-direction:column;gap:24px;
+    padding:0;border:none;
+    align-items:flex-start;
+  }
+  .phase-weeks{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--brass);margin-bottom:12px;}
+  .phase-name h3{font-size:24px;margin-bottom:16px;}
+  .phase-desc{color:var(--ink-soft);font-size:15px;line-height:1.6;}
+  .phase-desc ul{margin-top:16px;padding-left:18px;color:var(--slate);font-size:14px;}
+  .phase-desc li{margin-bottom:6px;}
+  .phase-image{aspect-ratio:4/3;width:100%;overflow:hidden;background:var(--paper-dark);border:1px solid var(--line);}
+  .phase-image img{width:100%;height:100%;object-fit:cover;}
+
+  /* ============ SERVICES ============ */
+  .services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  @media (max-width:900px){.services-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:600px){.services-grid{grid-template-columns:1fr;}}
+  .service-card{background:var(--paper);padding:32px 28px;min-height:230px;display:flex;flex-direction:column;justify-content:space-between;transition:background .2s ease;}
+  .service-card:hover{background:var(--paper-dark);}
+  .service-num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--brass);}
+  .service-card h3{font-size:20px;margin-top:38px;}
+  .service-card p{font-size:13.5px;color:var(--slate);margin-top:10px;}
+
+  /* ============ INSIGHTS ============ */
+  .insights-grid{display:grid;grid-template-columns:repeat(3, 1fr);gap:40px;}
+  @media (max-width:900px){.insights-grid{grid-template-columns:repeat(2, 1fr);gap:30px;}}
+  @media (max-width:600px){.insights-grid{grid-template-columns:1fr;}}
+  .insight-card{background:var(--paper-dark);border:1px solid var(--line);transition:transform .2s ease;}
+  .insight-card:hover{transform:translateY(-4px);}
+  .insight-photo{aspect-ratio:16/9;overflow:hidden;background:var(--ink);}
+  .insight-photo img{width:100%;height:100%;object-fit:cover;transition:transform .4s ease;}
+  .insight-card:hover .insight-photo img{transform:scale(1.03);}
+  .insight-body{padding:32px;}
+  .insight-tag{font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:0.09em;font-size:11px;color:var(--brass);margin-bottom:12px;}
+  .insight-body h3{font-size:22px;margin-bottom:12px;line-height:1.2;}
+  .insight-body p{font-size:14.5px;color:var(--slate);}
+
+  /* ============ METRICS ============ */
+  .metrics{padding:80px 0;background:var(--line);border-top:1px solid var(--line-dark);border-bottom:1px solid var(--line-dark);}
+  .metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center;}
+  @media (max-width:800px){.metrics-grid{grid-template-columns:repeat(2,1fr);gap:40px;}}
+  @media (max-width:400px){.metrics-grid{grid-template-columns:1fr;}}
+  .metric-val{font-family:'IBM Plex Mono',monospace;font-size:44px;color:var(--brass);margin-bottom:4px;line-height:1;}
+  .metric-label{font-size:13.5px;color:var(--slate);}
+
+  /* ============ FEATURED PROJECT ============ */
+  .project-split{display:grid;grid-template-columns:1fr 1.1fr;gap:60px;align-items:center;}
+  @media (max-width:900px){.project-split{grid-template-columns:1fr;gap:40px;}}
+  .project-lede{font-size:18px;color:var(--slate);margin:18px 0 32px;line-height:1.5;}
+  .project-bullets{list-style:none;}
+  .project-bullets li{position:relative;padding-left:24px;margin-bottom:16px;font-size:14.5px;color:var(--ink-soft);}
+  .project-bullets li::before{content:"";position:absolute;left:0;top:8px;width:12px;height:1px;background:var(--brass);}
+  .project-visual{aspect-ratio:4/3;background:var(--paper-dark);border:1px solid var(--line);padding:14px;}
+  .project-visual img{width:100%;height:100%;object-fit:cover;border:1px solid var(--line-dark);}
+
+  /* ============ WORK GRID ============ */
+  .work-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+  @media (max-width:900px){.work-grid{grid-template-columns:1fr;}}
+  .work-card{background:var(--paper-dark);border:1px solid var(--line-dark);transition:transform .2s ease; display:flex; flex-direction:column; height:100%;}
+  .work-card:hover{transform:translateY(-4px);}
+  .work-photo{aspect-ratio:4/3;overflow:hidden;background:var(--ink);}
+  .work-photo img{width:100%;height:100%;object-fit:cover;transition:transform .4s ease;}
+  .work-card:hover .work-photo img{transform:scale(1.03);}
+  .work-body{padding:26px; display:flex; flex-direction:column; flex:1;}
+  .work-tag{font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:0.09em;font-size:11px;color:var(--brass);margin-bottom:8px;}
+  .work-body h3{font-size:18px;margin-bottom:10px;}
+  .work-body p{font-size:13.5px;color:var(--slate);}
+
+  /* ============ RESULTS ============ */
+  .results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+  @media (max-width:900px){.results-grid{grid-template-columns:1fr;}}
+  .result-card{border:1px solid var(--line);padding:30px;background:var(--paper);}
+  .result-tag{font-size:10.5px;color:var(--slate);}
+  .result-metric{font-family:'Fraunces',serif;font-size:46px;color:var(--brass);margin:14px 0 6px;font-weight:500;}
+  .result-metric span{font-size:16px;color:var(--ink-soft);font-family:'Inter',sans-serif;}
+  .result-title{font-size:15px;font-weight:600;margin-bottom:8px;}
+  .result-desc{font-size:13.5px;color:var(--slate);}
+
+  /* ============ TEAM ============ */
+  .team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;}
+  @media (max-width:900px){.team-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:520px){.team-grid{grid-template-columns:1fr;}}
+  .person-photo{
+    aspect-ratio:4/5;background:var(--ink);position:relative;overflow:hidden;margin-bottom:14px;
+  }
+  .person-photo svg, .person-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .person h3{font-size:17px;}
+  .person .role{font-size:12px;color:var(--brass);margin:3px 0 8px;}
+  .person p{font-size:13px;color:var(--slate);}
+
+  /* ============ TESTIMONIAL ============ */
+  .testimonial{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:90px 0;}
+  .testimonial blockquote{
+    font-family:'Fraunces',serif;font-weight:400;font-style:normal;
+    font-size:clamp(24px,3vw,36px);max-width:20ch;line-height:1.25;
+  }
+  .testimonial cite{display:block;margin-top:28px;font-style:normal;font-size:13.5px;color:var(--slate);}
+  .testimonial cite b{color:var(--ink);font-weight:600;}
+
+  /* ============ CTA ============ */
+  .cta{background:var(--ink);color:var(--paper);text-align:left;}
+  .cta-grid{display:flex;justify-content:space-between;align-items:end;gap:40px;flex-wrap:wrap;}
+  .cta h2{color:var(--paper);font-size:clamp(30px,4vw,48px);max-width:14ch;}
+  .cta p{color:var(--line-dark);margin-top:16px;max-width:40ch;font-size:15px;}
+  .cta .btn{background:var(--brass);border-color:var(--brass);color:var(--ink);}
+  .cta .btn:hover{background:transparent;color:var(--paper);}
+
+  /* ============ FOOTER ============ */
+  footer{padding:60px 0 40px;}
+  .footer-top{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:40px;padding-bottom:44px;border-bottom:1px solid var(--line);}
+  @media (max-width:800px){.footer-top{grid-template-columns:1fr 1fr;}}
+  .footer-top h4{font-size:11px;color:var(--slate);margin-bottom:14px;letter-spacing:0.08em;}
+  .footer-top ul{list-style:none;}
+  .footer-top li{margin-bottom:8px;font-size:13.5px;}
+  .footer-bottom{display:flex;justify-content:space-between;padding-top:26px;font-size:12px;color:var(--slate);flex-wrap:wrap;gap:10px;}
+
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  /* ============ PHILOSOPHY CARDS ============ */
+  .phil-card {
+    background: var(--paper); border: 1px solid var(--line); padding: 40px;
+    display: flex; flex-direction: column; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease, box-shadow 0.4s ease;
+    cursor: default; position: relative; overflow: hidden; height: 100%;
+  }
+  .phil-card:hover {
+    transform: translateY(-8px); border-color: var(--brass); box-shadow: 0 12px 40px rgba(6, 182, 212, 0.08); z-index: 10;
+  }
+  .phil-num {
+    font-family: 'IBM Plex Mono', monospace; font-size: 48px; color: var(--line-dark);
+    line-height: 1; margin-bottom: 24px; transition: color 0.4s ease, transform 0.4s ease;
+  }
+  .phil-card:hover .phil-num {
+    color: var(--brass); transform: scale(1.05) translateX(4px);
+  }
+  .phil-arrow {
+    margin-top: auto; padding-top: 32px; color: var(--brass);
+    opacity: 0; transform: translateX(-16px); transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .phil-card:hover .phil-arrow {
+    opacity: 1; transform: translateX(0);
+  }
+</style>
+</head>
+<body>
+  <!-- PAGE LOADER -->
+  <div id="page-loader" style="
+    position:fixed; inset:0; z-index:99999;
+    background:#0A0A0A;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:28px;
+    transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1);
+  ">
+    <!-- Logo / Brand -->
+    <div style="display:flex; flex-direction:column; align-items:center; gap:16px;">
+      <div style="font-family:'Fraunces',serif; font-size:36px; color:#FAFAFA; letter-spacing:-0.02em; opacity:0; animation: loaderFadeUp 0.7s 0.2s cubic-bezier(0.16,1,0.3,1) forwards;">Stackly</div>
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:#A1A1AA; opacity:0; animation: loaderFadeUp 0.7s 0.45s cubic-bezier(0.16,1,0.3,1) forwards;">Operational Strategy</div>
+    </div>
+    <!-- Animated bar -->
+    <div style="width:160px; height:1px; background:#262626; position:relative; overflow:hidden; opacity:0; animation: loaderFadeUp 0.5s 0.6s cubic-bezier(0.16,1,0.3,1) forwards;">
+      <div style="position:absolute; top:0; left:-100%; height:100%; width:100%; background:linear-gradient(90deg, transparent, #DC2626, transparent); animation: loaderSlide 1.2s 0.7s ease-in-out infinite;"></div>
+    </div>
+  </div>
+  <style>
+    @keyframes loaderFadeUp {
+      from { opacity:0; transform:translateY(12px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes loaderSlide {
+      0%   { left:-100%; }
+      100% { left:100%; }
+    }
+    .loader-hide {
+      opacity: 0 !important;
+      transform: scale(1.04) !important;
+      pointer-events: none;
+    }
+  </style>
+  <script src="loader.js"></script>
+
+<header>
+  <div class="wrap nav">
+    <div class="nav-left">
+      <a href="index.html" class="brand" onclick="if(location.pathname.endsWith('index.html')||location.pathname.endsWith('/')){location.reload();return false;}"><img src="assets/images/stackly_logo.webp" alt="Stackly" style="height:56px; width:auto; margin-right:0;"></a>
+    </div>
+    <nav class="nav-center">
+      <a class="mono" href="index.html">Home</a>
+      <a class="mono" href="about.html">About</a>
+      <a class="mono" href="services.html">Services</a>
+      <a class="mono" href="results.html">Results</a>
+      <a class="mono" href="team.html">Team</a>
+      <a class="mono" href="contact.html">Contact</a>
+    </nav>
+    <div class="nav-right">
+      <a class="btn btn-ghost" href="login.html" style="padding: 9px 20px; font-size:13px;">Log In</a>
+      <a class="btn nav-cta" href="signup.html" style="padding: 9px 20px; font-size:13px;">Get in Touch</a>
+            <button class="menu-toggle" aria-label="Toggle Menu" onclick="toggleMobileMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Navigation Drawer Overlay -->
+<div class="mobile-drawer-overlay" id="mobileOverlay" onclick="toggleMobileMenu()"></div>
+
+<!-- Mobile Navigation Drawer -->
+<div class="mobile-drawer" id="mobileDrawer">
+
+  <!-- Drawer Header: Brand + Close -->
+  <div class="drawer-header">
+    <div class="drawer-brand">
+      <a href="index.html"><img src="assets/images/stackly_logo.webp" alt="Stackly"></a>
+    </div>
+    <button class="drawer-close" onclick="toggleMobileMenu()" aria-label="Close Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Drawer Body: Navigation Links -->
+  <div class="drawer-body">
+    <div class="drawer-section-label">Navigation</div>
+    <nav class="drawer-nav">
+      <a href="#top" class="drawer-nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        Home
+      </a>
+      <a href="about.html" class="drawer-nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path>
+        </svg>
+        About
+      </a>
+      <a href="services.html" class="drawer-nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+          <path d="M8 21h8M12 17v4"></path>
+        </svg>
+        Services
+      </a>
+      <a href="results.html" class="drawer-nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        Results
+      </a>
+      <a href="team.html" class="drawer-nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        Team
+      </a>
+      <a href="contact.html" class="drawer-nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+          <polyline points="22,6 12,13 2,6"></polyline>
+        </svg>
+        Contact
+      </a>
+      
+    </nav>
+  </div>
+
+  <!-- Drawer Footer: CTA Buttons + Social + Copyright -->
+  <div class="drawer-footer">
+    <a class="btn btn-ghost" href="login.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;">
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+        <polyline points="10 17 15 12 10 7"></polyline>
+        <line x1="15" y1="12" x2="3" y2="12"></line>
+      </svg>
+      Log In
+    </a>
+    <a class="btn btn-brass" href="signup.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.77 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.29 6.29l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+      </svg>
+      Get in Touch
+    </a>
+    <div class="drawer-copyright">© 2026 Stackly. All rights reserved.</div>
+  </div>
+
+</div>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero" style="padding-top:88px;">
+    <video autoplay loop muted playsinline class="hero-bg-video">
+      <source src="assets/videos/hero_bg.mp4" type="video/mp4">
+    </video>
+    <div class="hero-overlay"></div>
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow mono hero-animate" style="animation-delay: 0.1s">Strategic Operations Advisory</div>
+        <h1 class="hero-animate" style="animation-delay: 0.25s">Engineering operating models built for <em>relentless execution</em>.</h1>
+        <p class="hero-sub hero-animate" style="animation-delay: 0.4s">Stackly partners with mid-market enterprises to identify hidden margin erosion and architect resilient, high-performance operating frameworks. We deliver transformative strategies anchored in measurable outcomes and absolute accountability.</p>
+        <div class="hero-actions hero-animate" style="animation-delay: 0.55s">
+          <a href="404.html" class="btn" style="width: 240px; justify-content: center;">Book a Diagnostic Call</a>
+          <a href="404.html" class="btn btn-ghost" style="width: 240px; justify-content: center;">See the results</a>
+        </div>
+        <div class="hero-note hero-animate" style="animation-delay: 0.7s">Trusted by industry leaders across manufacturing, logistics, and B2B services worldwide.</div>
+      </div>
+
+
+    </div>
+  </section>
+
+  <!-- STRIP (INFINITE MARQUEE) -->
+  <div class="strip">
+    <div class="strip-inner">
+      <!-- Set 1 -->
+      <div class="strip-item"><img src="assets/images/project_people_meeting.webp" alt="Aldergate"><div class="strip-label-overlay">Aldergate Manufacturing</div></div>
+      <div class="strip-item"><img src="assets/images/project_people_discussion.webp" alt="Basalt"><div class="strip-label-overlay">Basalt Industrial</div></div>
+      <div class="strip-item"><img src="assets/images/project_people_collaboration.webp" alt="Corrigan"><div class="strip-label-overlay">Corrigan Health Group</div></div>
+      <div class="strip-item"><img src="assets/images/project_people_presentation.webp" alt="Vantree"><div class="strip-label-overlay">Vantree Logistics</div></div>
+      <div class="strip-item"><img src="assets/images/project_people_whiteboard.webp" alt="Foss & Ridley"><div class="strip-label-overlay">Foss & Ridley</div></div>
+      <!-- Set 2 (Duplicate for Loop) -->
+      <div class="strip-item"><img src="assets/images/project_people_meeting.webp" alt="Aldergate"><div class="strip-label-overlay">Aldergate Manufacturing</div></div>
+      <div class="strip-item"><img src="assets/images/project_people_discussion.webp" alt="Basalt"><div class="strip-label-overlay">Basalt Industrial</div></div>
+      <div class="strip-item"><img src="assets/images/project_people_collaboration.webp" alt="Corrigan"><div class="strip-label-overlay">Corrigan Health Group</div></div>
+      <div class="strip-item"><img src="assets/images/project_people_presentation.webp" alt="Vantree"><div class="strip-label-overlay">Vantree Logistics</div></div>
+      <div class="strip-item"><img src="assets/images/project_people_whiteboard.webp" alt="Foss & Ridley"><div class="strip-label-overlay">Foss & Ridley</div></div>
+    </div>
+  </div>
+
+
+
+  <!-- PHILOSOPHY -->
+  <section id="philosophy" class="alt">
+    <div class="wrap">
+      <div class="section-head reveal" style="margin:0 auto 80px; max-width:800px; text-align:center; display:flex; flex-direction:column; align-items:center;; gap:0;">
+        <div class="eyebrow mono" style="color:var(--brass); margin-bottom:12px;">Our Philosophy</div>
+        <h2>Execution over slideware.</h2>
+        <p style="color:var(--slate); margin-top:12px; align-self:center;">We don't leave you with a 200-page deck and a wish for good luck. We build the operational system alongside your team.</p>
+        
+
+      </div>
+      
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap:40px;">
+        <div class="reveal phil-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px;">
+            <div class="phil-num" style="margin-bottom:0;">01</div>
+            <img src="assets/images/service_ops.webp" alt="Ops" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:1px solid var(--line); filter:grayscale(50%);">
+          </div>
+          <h3 style="font-size:24px; margin-bottom:16px;">No Juniors</h3>
+          <p style="color:var(--slate); font-size:15px; line-height:1.6;">The partners who scope the engagement are the ones leading the daily check-ins. You get seasoned operators, not fresh graduates learning on your dime.</p>
+          <a href="about.html#philosophy" class="phil-arrow" style="display:inline-flex; align-items:center; gap:8px; margin-top:20px; color:var(--brass); font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; cursor:pointer; text-decoration:none; transition:gap 0.2s ease;"><span>Read More</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
+        </div>
+        <div class="reveal phil-card" style="transition-delay:0.1s;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px;">
+            <div class="phil-num" style="margin-bottom:0;">02</div>
+            <img src="assets/images/insight_logistics.webp" alt="Data" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:1px solid var(--line); filter:grayscale(50%);">
+          </div>
+          <h3 style="font-size:24px; margin-bottom:16px;">Data, not Politics</h3>
+          <p style="color:var(--slate); font-size:15px; line-height:1.6;">We root out inefficiencies using hard transaction data and unit economics, sidestepping internal corporate politics to find the ground truth.</p>
+          <a href="about.html#philosophy" class="phil-arrow" style="display:inline-flex; align-items:center; gap:8px; margin-top:20px; color:var(--brass); font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; cursor:pointer; text-decoration:none; transition:gap 0.2s ease;"><span>Read More</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
+        </div>
+        <div class="reveal phil-card" style="transition-delay:0.2s;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px;">
+            <div class="phil-num" style="margin-bottom:0;">03</div>
+            <img src="assets/images/service_growth.webp" alt="Power" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:1px solid var(--line); filter:grayscale(50%);">
+          </div>
+          <h3 style="font-size:24px; margin-bottom:16px;">Transfer of Power</h3>
+          <p style="color:var(--slate); font-size:15px; line-height:1.6;">Our ultimate goal is to make ourselves obsolete. We build the dashboards, define the roles, train the operators, and step away.</p>
+          <a href="about.html#philosophy" class="phil-arrow" style="display:inline-flex; align-items:center; gap:8px; margin-top:20px; color:var(--brass); font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; cursor:pointer; text-decoration:none; transition:gap 0.2s ease;"><span>Read More</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPROACH -->
+  <section id="approach">
+    <div class="wrap">
+      <div class="section-head reveal" style="margin:0 auto 80px; max-width:800px; text-align:center; display:flex; flex-direction:column; align-items:center;; gap:0;">
+        <div class="eyebrow mono" style="color:var(--brass); margin-bottom:12px;">The Approach</div>
+        <h2>One engagement, three phases, no phase skipped.</h2>
+        <p style="color:var(--slate); margin-top:12px; align-self:center;">The timeline is fixed because the sequence matters — you cannot redesign an operating model before you've diagnosed where it's actually leaking.</p>
+      </div>
+
+      <div class="phases">
+        <div class="phase reveal">
+          <div class="phase-image">
+            <img src="assets/images/insight_corporate.webp" alt="Diagnostic Phase">
+          </div>
+          <div class="phase-content">
+            <div class="phase-weeks mono">Wks 01–03</div>
+            <div class="phase-name"><h3>Diagnose</h3></div>
+            <div class="phase-desc">
+              We map cost and margin against your actual operating data, not the org chart. Output is a single ranked list of where value is leaking and how much each fix is worth.
+              <ul><li>Full P&L and process teardown</li><li>Leadership + frontline interviews</li><li>Ranked leak list, sized in dollars</li></ul>
+            </div>
+          </div>
+        </div>
+        
+        <div class="phase reveal" style="transition-delay:0.1s;">
+          <div class="phase-image">
+            <img src="assets/images/project_people_coffee.webp" alt="Design Phase">
+          </div>
+          <div class="phase-content">
+            <div class="phase-weeks mono">Wks 04–08</div>
+            <div class="phase-name"><h3>Design</h3></div>
+            <div class="phase-desc">
+              We rebuild the specific process, structure, or pricing model behind each leak — with your team in the room, so the design survives contact with reality.
+              <ul><li>Target operating model, function by function</li><li>Sequenced implementation plan</li><li>Named owner for every workstream</li></ul>
+            </div>
+          </div>
+        </div>
+        
+        <div class="phase reveal" style="transition-delay:0.2s;">
+          <div class="phase-image">
+            <img src="assets/images/insight_logistics.webp" alt="Delivery Phase">
+          </div>
+          <div class="phase-content">
+            <div class="phase-weeks mono">Wks 09–52</div>
+            <div class="phase-name"><h3>Deliver</h3></div>
+            <div class="phase-desc">
+              We stay embedded through execution, not just the handoff deck. Weekly checkpoints, live metric tracking, and course correction before small misses become big ones.
+              <ul><li>Weekly delivery checkpoints</li><li>Live margin & KPI dashboard</li><li>Formal handoff at 90% adoption</li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- METRICS -->
+  <section class="metrics">
+    <div class="wrap">
+      <div class="metrics-grid">
+        <div class="reveal">
+          <div class="metric-val counter" data-prefix="$" data-target="210" data-suffix="M+">$0M+</div>
+          <div class="metric-label">Margin Recovered</div>
+        </div>
+        <div class="reveal" style="transition-delay:0.1s;">
+          <div class="metric-val counter" data-prefix="" data-target="34" data-suffix="">0</div>
+          <div class="metric-label">Engagements Completed</div>
+        </div>
+        <div class="reveal" style="transition-delay:0.2s;">
+          <div class="metric-val counter" data-prefix="" data-target="11" data-suffix="">0</div>
+          <div class="metric-label">Avg. Weeks to Payback</div>
+        </div>
+        <div class="reveal" style="transition-delay:0.3s;">
+          <div class="metric-val counter" data-prefix="" data-target="92" data-suffix="%">0%</div>
+          <div class="metric-label">Client Retention</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECENT ENGAGEMENTS -->
+  <section id="recent-work">
+    <div class="wrap">
+      <div class="section-head reveal" style="margin:0 auto 80px; max-width:800px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:0;">
+        <div class="eyebrow mono" style="color:var(--brass); margin-bottom:12px;">Selected Work</div>
+        <h2>Projects that moved the needle.</h2>
+        <p style="color:var(--slate); margin-top:12px; align-self:center;">A sample of recent engagements spanning logistics, healthcare operations, and heavy industrial manufacturing.</p>
+      </div>
+
+      <div class="work-grid">
+        <div class="work-card reveal">
+          <div class="work-photo">
+            <img src="assets/images/project_people_coffee.webp" alt="Vantree Logistics">
+          </div>
+          <div class="work-body">
+            <div class="work-tag">Logistics</div>
+            <h3>Vantree Logistics</h3>
+            <p>Network optimization and fleet utilization overhaul resulting in 31% fewer dispatch handoffs.</p>
+            <a href="404.html" class="btn btn-ghost" style="margin-top:auto; align-self:flex-start; padding:8px 16px; font-size:13px; background-color: red; color: white; border-color: red;">Read Case Study</a>
+          </div>
+        </div>
+
+        <div class="work-card reveal" style="transition-delay:0.1s;">
+          <div class="work-photo">
+            <img src="assets/images/project_people_desk.webp" alt="Corrigan Health Group">
+          </div>
+          <div class="work-body">
+            <div class="work-tag">Healthcare</div>
+            <h3>Corrigan Health</h3>
+            <p>Clinical operations redesign to un-bottleneck lab processing and reduce patient wait times by 40%.</p>
+            <a href="404.html" class="btn btn-ghost" style="margin-top:auto; align-self:flex-start; padding:8px 16px; font-size:13px; background-color: red; color: white; border-color: red;">Read Case Study</a>
+          </div>
+        </div>
+
+        <div class="work-card reveal" style="transition-delay:0.2s;">
+          <div class="work-photo">
+            <img src="assets/images/project_people_brainstorm.webp" alt="Basalt Industrial">
+          </div>
+          <div class="work-body">
+            <div class="work-tag">Manufacturing</div>
+            <h3>Basalt Industrial</h3>
+            <p>Raw materials procurement strategy and heavy machinery maintenance scheduling overhaul.</p>
+            <a href="404.html" class="btn btn-ghost" style="margin-top:auto; align-self:flex-start; padding:8px 16px; font-size:13px; background-color: red; color: white; border-color: red;">Read Case Study</a>
+          </div>
+        </div>
+
+        <div class="work-card reveal" style="transition-delay:0s;">
+          <div class="work-photo">
+            <img src="assets/images/project_people_whiteboard.webp" alt="Foss & Ridley">
+          </div>
+          <div class="work-body">
+            <div class="work-tag">Distribution</div>
+            <h3>Foss & Ridley</h3>
+            <p>Warehouse footprint redesign yielding a 22% reduction in regional fulfillment times and a 14% drop in freight spend.</p>
+            <a href="404.html" class="btn btn-ghost" style="margin-top:auto; align-self:flex-start; padding:8px 16px; font-size:13px; background-color: red; color: white; border-color: red;">Read Case Study</a>
+          </div>
+        </div>
+
+        <div class="work-card reveal" style="transition-delay:0.1s;">
+          <div class="work-photo">
+            <img src="assets/images/project_people_meeting.webp" alt="Aldergate Manufacturing">
+          </div>
+          <div class="work-body">
+            <div class="work-tag">Manufacturing</div>
+            <h3>Aldergate Manufacturing</h3>
+            <p>End-to-end shop floor redesign yielding a 14% increase in total daily throughput.</p>
+            <a href="404.html" class="btn btn-ghost" style="margin-top:auto; align-self:flex-start; padding:8px 16px; font-size:13px; background-color: red; color: white; border-color: red;">Read Case Study</a>
+          </div>
+        </div>
+
+        <div class="work-card reveal" style="transition-delay:0.2s;">
+          <div class="work-photo">
+            <img src="assets/images/project_people_handshake.webp" alt="Meridian Partners">
+          </div>
+          <div class="work-body">
+            <div class="work-tag">Private Equity</div>
+            <h3>Meridian Partners</h3>
+            <p>Post-merger integration of three regional distributors completed 4 months ahead of schedule.</p>
+            <a href="404.html" class="btn btn-ghost" style="margin-top:auto; align-self:flex-start; padding:8px 16px; font-size:13px; background-color: red; color: white; border-color: red;">Read Case Study</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal" style="text-align:center; margin-top:60px;">
+        <a href="404.html" class="btn btn-brass">View All Projects</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUSINESS PROCESSES -->
+  <section class="processes" style="padding: 120px 0; background: var(--paper-dark); border-top: 1px solid var(--line);">
+    <style>
+      .process-flow {
+        display: grid; 
+        grid-template-columns: repeat(4, 1fr); 
+        gap: 40px; 
+        position: relative; 
+        text-align: center;
+      }
+      .process-line {
+        position: absolute; 
+        top: 24px; 
+        left: 12.5%; 
+        right: 12.5%; 
+        height: 1px; 
+        background: var(--line); 
+        z-index: 1;
+      }
+      .process-step {
+        position: relative; 
+        z-index: 2; 
+        display: flex; 
+        flex-direction: column; 
+        align-items: center;
+        background: var(--paper-dark);
+        border: 1px solid var(--line);
+        padding: 40px 24px;
+        border-radius: 8px;
+        height: 100%;
+        transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      }
+      .process-step p {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+      }
+      .process-step:hover {
+        transform: translateY(-6px);
+        border-color: var(--brass);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      }
+      .process-icon {
+        width: 48px; 
+        height: 48px; 
+        background: var(--ink); 
+        display: flex; 
+        align-items: center; 
+        justify-content: center; 
+        margin-bottom: 24px; 
+        border-radius: 50%; 
+        border: 4px solid var(--paper-dark);
+      }
+      @media (max-width: 980px) {
+        .process-flow { display: flex; flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 20px; }
+        .process-step { flex: 0 0 280px; scroll-snap-align: center; }
+        .process-line { display: none; }
+      }
+    </style>
+    <div class="wrap">
+      <div class="section-head reveal" style="margin: 0 auto 80px; max-width: 700px; text-align: center; display: flex; flex-direction: column; align-items: center;; gap:0;">
+        <div class="eyebrow mono" style="color:var(--brass); margin-bottom:12px;">Core Capabilities</div>
+        <h2>Processes we tear down and rebuild.</h2>
+        <p style="color:var(--slate); margin-top:16px; line-height:1.6; align-self: center;">We do not offer staff augmentation or generic strategy. We deploy strictly to rebuild complex, margin-critical business processes.</p>
+      </div>
+
+      <div class="process-flow">
+        <div class="process-line"></div>
+        
+        <div class="process-step reveal">
+          <div class="process-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--paper)" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+          </div>
+          <h3 style="font-size:20px; margin-bottom:12px;">Strategic<br>Pricing</h3>
+          <p style="font-size:15px; color:var(--slate); line-height:1.6; flex: 1;">Margin leaks often start at the quoting desk. We rebuild discount matrices, quoting workflows, and sales incentive structures to protect gross margin.</p>
+        </div>
+
+        <div class="process-step reveal" style="transition-delay:0.1s;">
+          <div class="process-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--paper)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+          </div>
+          <h3 style="font-size:20px; margin-bottom:12px;">S&OP<br>Planning</h3>
+          <p style="font-size:15px; color:var(--slate); line-height:1.6; flex: 1;">Sales and Operations Planning is the heartbeat of a product company. We sync demand forecasts with production schedules to free up working capital.</p>
+        </div>
+
+        <div class="process-step reveal" style="transition-delay:0.2s;">
+          <div class="process-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--paper)" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+          </div>
+          <h3 style="font-size:20px; margin-bottom:12px;">Procurement &<br>Sourcing</h3>
+          <p style="font-size:15px; color:var(--slate); line-height:1.6; flex: 1;">We upgrade tactical purchasing into strategic sourcing, leveraging vendor consolidation and automated RFQ workflows to drive down your COGS.</p>
+        </div>
+
+        <div class="process-step reveal" style="transition-delay:0.3s;">
+          <div class="process-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--paper)" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+          </div>
+          <h3 style="font-size:20px; margin-bottom:12px;">Shop Floor<br>Execution</h3>
+          <p style="font-size:15px; color:var(--slate); line-height:1.6; flex: 1;">We eliminate bottlenecks by redesigning work cell layouts, standardizing changeovers, and actively implementing visual management systems.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section id="insights">
+    <div class="wrap">
+      <div class="section-head reveal" style="margin:0 auto 80px; max-width:800px; text-align:center; display:flex; flex-direction:column; align-items:center;; gap:0;">
+        <div class="eyebrow mono" style="color:var(--brass); margin-bottom:12px;">Insights</div>
+        <h2>Latest from the field.</h2>
+        <p style="color:var(--slate); margin-top:12px; align-self:center;">Execution blueprints, not thought leadership. Real tactical takeaways from recent engagements.</p>
+      </div>
+
+      <div class="insights-grid">
+        
+        <a href="#" class="insight-card reveal" style="transition-delay:0s;">
+          <div class="insight-photo">
+            <img src="assets/images/insight_logistics.webp" alt="High-tech logistics warehouse">
+          </div>
+          <div class="insight-body">
+            <div class="insight-tag">Logistics & Supply Chain</div>
+            <h3>Fixing the "Expedited Freight" Trap</h3>
+            <p>Why mid-market manufacturers bleed margin on rush shipping, and the exact dispatch protocol we use to stop it within 30 days.</p>
+          </div>
+        </a>
+
+        <a href="#" class="insight-card reveal" style="transition-delay:0.1s;">
+          <div class="insight-photo">
+            <img src="assets/images/insight_corporate.webp" alt="Sleek corporate boardroom">
+          </div>
+          <div class="insight-body">
+            <div class="insight-tag">B2B Services</div>
+            <h3>The 90-Day Carve-Out Strategy</h3>
+            <p>How to uncouple an underperforming service line from the core business without triggering a mass client exodus.</p>
+          </div>
+        </a>
+
+        <a href="#" class="insight-card reveal" style="transition-delay:0.2s;">
+          <div class="insight-photo">
+            <img src="assets/images/project_people_collaboration.webp" alt="Team analyzing process diagram">
+          </div>
+          <div class="insight-body">
+            <div class="insight-tag">Change Management</div>
+            <h3>Surviving the First 30 Days of Restructuring</h3>
+            <p>Why frontline resistance kills most operating model rollouts, and the three communication levers you need to pull to secure buy-in.</p>
+          </div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- INDUSTRY EXPERTISE -->
+  <section id="industries" class="alt">
+    <div class="wrap">
+      <div class="section-head reveal" style="margin:0 auto 80px; max-width:800px; text-align:center; display:flex; flex-direction:column; align-items:center;; gap:0;">
+        <div class="eyebrow mono" style="color:var(--brass); margin-bottom:12px;">Industry Focus</div>
+        <h2>Where we operate.</h2>
+        <p style="color:var(--slate); margin-top:12px; align-self:center;">We don't do everything. We focus strictly on asset-heavy and complex operational businesses where margin is won or lost on the floor.</p>
+      </div>
+      <div class="services-grid">
+        <div class="service-card reveal">
+          <span class="service-num mono">01</span>
+          <div><h3>Manufacturing</h3><p>Shop-floor scheduling, procurement optimization, and lean transformation for mid-market manufacturers.</p></div>
+        </div>
+        <div class="service-card reveal">
+          <span class="service-num mono">02</span>
+          <div><h3>Logistics & Supply Chain</h3><p>Network optimization, fleet utilization, and dispatch efficiency for logistics providers.</p></div>
+        </div>
+        <div class="service-card reveal">
+          <span class="service-num mono">03</span>
+          <div><h3>B2B Services</h3><p>Pricing strategy, delivery restructuring, and margin recovery for complex B2B service firms.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- FOUNDER NOTE -->
+  <section class="founder-note" style="padding: 160px 0; border-top:1px solid var(--line); background-image: linear-gradient(rgba(10, 15, 20, 0.85), rgba(10, 15, 20, 0.85)), url('assets/images/insight_corporate.webp'); background-size: cover; background-position: center; background-attachment: fixed; color:var(--ink);">
+    <div class="wrap" style="max-width:800px; margin:0 auto; text-align:center;">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--brass)" stroke-width="1.5" style="margin-bottom:24px; margin-left:auto; margin-right:auto;"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+      <h2 style="font-size:32px; font-style:italic; font-family:'Fraunces',serif; font-weight:400; line-height:1.4; margin-bottom:32px;">"We built Stackly because we were tired of watching mid-market companies pay top-tier rates for 200-page slide decks that gathered dust. You don't need another deck. You need an operating model that actually works."</h2>
+      <div class="mono" style="font-size:13px; letter-spacing:0.1em; color:#9AA5AF;">— The Managing Partners</div>
+    </div>
+  </section>
+
+  
+
+</main>
+
+  <!-- SUBSCRIBE SECTION -->
+  <section class="subscribe-section alt" style="padding: 60px 0; border-top: 1px solid var(--line);">
+    <div class="wrap">
+      <div class="footer-middle reveal" style="padding: 50px 40px; border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; text-align: center; background: linear-gradient(180deg, rgba(220, 38, 38, 0.03) 0%, rgba(10, 10, 10, 0) 100%); border-radius: 12px; position: relative; overflow: hidden;">
+        <!-- Decorative background glow -->
+        <div style="position: absolute; top: -50%; left: 50%; transform: translateX(-50%); width: 300px; height: 150px; background: radial-gradient(circle, rgba(220, 38, 38, 0.08) 0%, rgba(220, 38, 38, 0) 70%); pointer-events: none;"></div>
+        
+        <h3 style="font-family: 'Fraunces', serif; font-size: 26px; font-weight: 500; margin-bottom: 10px; color: var(--ink);">Subscribe to Stackly Insights</h3>
+        <p style="color: var(--slate); font-size: 14.5px; max-width: 460px; margin-bottom: 28px; line-height: 1.6;">Get monthly operational blueprints, performance metrics, and proprietary growth strategies delivered directly to your inbox.</p>
+        
+        <form style="display: flex; gap: 12px; max-width: 440px; width: 100%; position: relative; z-index: 2;" onsubmit="handleSubscription(event)">
+          <input type="email" placeholder="Enter your business email" required style="flex: 1; padding: 14px 20px; border: 1px solid var(--line-dark); background: var(--paper-dark); color: var(--ink); border-radius: 6px; outline: none; font-family: 'Inter', sans-serif; font-size: 14px; transition: border-color 0.3s ease, box-shadow 0.3s ease;" onfocus="this.style.borderColor='var(--brass-bright)'; this.style.boxShadow='0 0 0 3px rgba(239, 68, 68, 0.15)'" onblur="this.style.borderColor='var(--line-dark)'; this.style.boxShadow='none'">
+          <button type="submit" class="btn btn-brass" style="padding: 14px 28px; border-radius: 6px; font-weight: 500; letter-spacing: 0.05em; font-family: 'IBM Plex Mono', monospace; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);">Subscribe</button>
+        </form>
+        <div class="subscribe-success" style="display: none; opacity: 0; transform: translateY(10px); transition: all 0.5s ease; color: var(--success); font-family: 'IBM Plex Mono', monospace; font-size: 13px; margin-top: 15px; align-items: center; gap: 8px; justify-content: center;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>Blueprint transmission initiated. Welcome to Stackly.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <div class="brand" style="margin-bottom:14px;"><img src="assets/images/stackly_logo.webp" alt="Stackly" style="height:36px; width:auto; margin-right:0;"></div>
+        <p style="color:var(--slate);font-size:13.5px;max-width:34ch;margin-bottom:20px;">Operational strategy consulting for mid-market companies. Diagnose, design, deliver. We transform complex operational challenges into sustainable, measurable growth.</p>
+        <div style="display:flex; gap:12px;">
+          <a href="404.html" style="display:flex; align-items:center; justify-content:center; width:32px; height:32px; border:1px solid var(--line); border-radius:4px; color:var(--slate); text-decoration:none; transition:all 0.2s;" onmouseover="this.style.color='var(--brass)'; this.style.borderColor='var(--brass)';" onmouseout="this.style.color='var(--slate)'; this.style.borderColor='var(--line)';">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22.675 0h-21.35C.597 0 0 .597 0 1.325v21.351C0 23.403.597 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.597 1.323-1.325V1.325C24 .597 23.403 0 22.675 0z"/></svg>
+          </a>
+          <a href="404.html" style="display:flex; align-items:center; justify-content:center; width:32px; height:32px; border:1px solid var(--line); border-radius:4px; color:var(--slate); text-decoration:none; transition:all 0.2s;" onmouseover="this.style.color='var(--brass)'; this.style.borderColor='var(--brass)';" onmouseout="this.style.color='var(--slate)'; this.style.borderColor='var(--line)';">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <a href="404.html" style="display:flex; align-items:center; justify-content:center; width:32px; height:32px; border:1px solid var(--line); border-radius:4px; color:var(--slate); text-decoration:none; transition:all 0.2s;" onmouseover="this.style.color='var(--brass)'; this.style.borderColor='var(--brass)';" onmouseout="this.style.color='var(--slate)'; this.style.borderColor='var(--line)';">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          </a>
+          <a href="404.html" style="display:flex; align-items:center; justify-content:center; width:32px; height:32px; border:1px solid var(--line); border-radius:4px; color:var(--slate); text-decoration:none; transition:all 0.2s;" onmouseover="this.style.color='var(--brass)'; this.style.borderColor='var(--brass)';" onmouseout="this.style.color='var(--slate)'; this.style.borderColor='var(--line)';">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          </a>
+          <a href="404.html" style="display:flex; align-items:center; justify-content:center; width:32px; height:32px; border:1px solid var(--line); border-radius:4px; color:var(--slate); text-decoration:none; transition:all 0.2s;" onmouseover="this.style.color='var(--brass)'; this.style.borderColor='var(--brass)';" onmouseout="this.style.color='var(--slate)'; this.style.borderColor='var(--line)';">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.5 12 3.5 12 3.5s-7.505 0-9.377.55a3.016 3.016 0 0 0-2.122 2.136C0 8.07 0 12 0 12s0 3.93.501 5.814a3.016 3.016 0 0 0 2.122 2.136c1.872.55 9.377.55 9.377.55s7.505 0 9.377-.55a3.016 3.016 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div>
+        <h4 class="mono" style="color:var(--brass); letter-spacing:0.1em; text-transform:uppercase;">Quick Links</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="results.html">Results</a></li>
+          <li><a href="team.html">Team</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+      </div>
+      <div>
+        <h4 class="mono" style="color:var(--brass); letter-spacing:0.1em; text-transform:uppercase;">Services</h4>
+        <ul>
+          <li><a href="404.html">Redesign</a></li>
+          <li><a href="404.html">Strategy</a></li>
+          <li><a href="404.html">Recovery</a></li>
+          <li><a href="404.html">Integration</a></li>
+          <li><a href="404.html">Advisory</a></li>
+          <li><a href="404.html">Management</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="mono" style="color:var(--brass); letter-spacing:0.1em; text-transform:uppercase;">Contact</h4>
+        <ul>
+          <li><strong>Stackly</strong><br>MMR Complex, Chinna Thirupathi<br>Salem, TN 636008</li>
+          <li><a href="tel:+910427492849">+91 (0) 427 492 849</a></li>
+          <li><a href="mailto:support@stacklycloud.com">support@stacklycloud.com</a></li>
+        </ul>
+      </div>
+      
+      
+    </div>
+<div class="footer-bottom">
+      <span>© 2026 Stackly. All rights reserved.</span>
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <a href="404.html" style="color: var(--slate); text-decoration: underline;">Privacy & Policy</a>
+        <span style="color: var(--line-dark);">|</span>
+        <a href="404.html" style="color: var(--slate); text-decoration: underline;">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="validation.js">  // 3D Tilt Effect
+  const tiltCards = document.querySelectorAll('.work-card, .service-card, .insight-card, .phil-card');
+  tiltCards.forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      const rotateX = ((y - centerY) / centerY) * -8;
+      const rotateY = ((x - centerX) / centerX) * 8;
+      card.style.transform = "perspective(1000px) rotateX($rotateXdeg) rotateY($rotateYdeg) scale3d(1.02, 1.02, 1.02)";
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
+      card.style.transition = "transform 0.5s ease";
+    });
+    card.addEventListener('mouseenter', () => {
+      card.style.transition = "none";
+    });
+  });
+</script>
+<script>
+    const els = document.querySelectorAll('.reveal');
+    let delayCounter = 0;
+    let resetTimer = null;
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ 
+        if(e.isIntersecting){ 
+          const delay = delayCounter * 150;
+          e.target.style.transitionDelay = '0ms';
+          setTimeout(() => {
+            e.target.classList.add('in'); 
+          }, delay);
+          io.unobserve(e.target);
+          delayCounter++;
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => { delayCounter = 0; }, 100);
+        } 
+      });
+    },{threshold:0.15});
+    els.forEach(el=>io.observe(el));
+
+  // Dynamic Counter Animation
+  const counters = document.querySelectorAll('.counter');
+  const counterObserver = new IntersectionObserver((entries, obs) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const counter = entry.target;
+        const target = +counter.getAttribute('data-target');
+        const prefix = counter.getAttribute('data-prefix') || '';
+        const suffix = counter.getAttribute('data-suffix') || '';
+        const duration = 2000; 
+        const stepTime = Math.abs(Math.floor(duration / target));
+        let current = 0;
+        
+        const timer = setInterval(() => {
+          current += Math.ceil(target / (duration / 30));
+          if (current >= target) {
+            counter.innerText = prefix + target + suffix;
+            clearInterval(timer);
+          } else {
+            counter.innerText = prefix + current + suffix;
+          }
+        }, 30);
+        
+        obs.unobserve(counter);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  counters.forEach(counter => counterObserver.observe(counter));
+  // 3D Tilt Effect
+  const tiltCards = document.querySelectorAll('.work-card, .service-card, .insight-card, .phil-card');
+  tiltCards.forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      const rotateX = ((y - centerY) / centerY) * -8;
+      const rotateY = ((x - centerX) / centerX) * 8;
+      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+      card.style.transition = `transform 0.5s ease`;
+    });
+    card.addEventListener('mouseenter', () => {
+      card.style.transition = `none`;
+    });
+  });
+</script>
+
+<script src="cursor.js"></script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log In — Stackly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body {
+    background-image: url('assets/images/project_people_desk.webp');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+  }
+  .auth-card {
+    background: rgba(10, 10, 10, 0.85);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+</style>
+</head>
+<body>
+  <!-- PAGE LOADER -->
+  <div id="page-loader" style="
+    position:fixed; inset:0; z-index:99999;
+    background:#0A0A0A;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:28px;
+    transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1);
+  ">
+    <!-- Logo / Brand -->
+    <div style="display:flex; flex-direction:column; align-items:center; gap:16px;">
+      <div style="font-family:'Fraunces',serif; font-size:36px; color:#FAFAFA; letter-spacing:-0.02em; opacity:0; animation: loaderFadeUp 0.7s 0.2s cubic-bezier(0.16,1,0.3,1) forwards;">Stackly</div>
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:#A1A1AA; opacity:0; animation: loaderFadeUp 0.7s 0.45s cubic-bezier(0.16,1,0.3,1) forwards;">Operational Strategy</div>
+    </div>
+    <!-- Animated bar -->
+    <div style="width:160px; height:1px; background:#262626; position:relative; overflow:hidden; opacity:0; animation: loaderFadeUp 0.5s 0.6s cubic-bezier(0.16,1,0.3,1) forwards;">
+      <div style="position:absolute; top:0; left:-100%; height:100%; width:100%; background:linear-gradient(90deg, transparent, #DC2626, transparent); animation: loaderSlide 1.2s 0.7s ease-in-out infinite;"></div>
+    </div>
+  </div>
+  <style>
+    @keyframes loaderFadeUp {
+      from { opacity:0; transform:translateY(12px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes loaderSlide {
+      0%   { left:-100%; }
+      100% { left:100%; }
+    }
+    .loader-hide {
+      opacity: 0 !important;
+      transform: scale(1.04) !important;
+      pointer-events: none;
+    }
+  </style>
+  <script src="loader.js"></script>
+
+
+
+<div class="page-utility-nav">
+  <div class="wrap">
+    <button type="button" class="util-btn" onclick="goBack()" aria-label="Go Back" style="padding: 10px; border-radius: 50%; width: 44px; height: 44px; justify-content: center;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    </button>
+  </div>
+</div>
+
+<main>
+  <section class="auth-shell">
+    <div class="wrap">
+      <div class="auth-card reveal">
+        <div style="text-align: center; margin-bottom: 24px;">
+          <a href="index.html" style="display:inline-block;">
+            <img src="assets/images/stackly_logo.webp" alt="Stackly" style="height:96px; width:auto;">
+          </a>
+        </div>
+        <h1 style="text-align: center;">Log into your account</h1>
+        <p class="lede" style="text-align: center;">Access your engagement dashboard and track project metrics.</p>
+
+        <div class="form-banner" role="alert"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="field" style="margin-bottom: 20px;">
+            <label for="liRole">Account Role<span class="req">*</span></label>
+            <select id="liRole" name="role" required style="cursor: pointer;">
+              <option value="client">Client Portal</option>
+              <option value="consultant">Consultant Portal</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="liEmail">Email address<span class="req">*</span></label>
+            <input type="email" id="liEmail" name="email" data-validate="email" autocomplete="email" placeholder="jordan@company.com" required>
+            <div class="field-error" role="alert"></div>
+          </div>
+
+          <div class="field" style="margin-bottom: 12px;">
+            <label for="liPassword">Password<span class="req">*</span></label>
+            <div style="position: relative;">
+              <input type="password" id="liPassword" name="password" data-validate="password" autocomplete="current-password" required minlength="8" style="padding-right: 40px; box-sizing: border-box; width: 100%;">
+              <button type="button" onclick="const p = document.getElementById('liPassword'); p.type = p.type === 'password' ? 'text' : 'password';" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--slate); cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center;" aria-label="Toggle password visibility">
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              </button>
+            </div>
+            <div class="field-error" role="alert"></div>
+            <ul class="pw-rules">
+              <li data-rule="len">At least 8 characters</li>
+              <li data-rule="upper">One uppercase letter</li>
+              <li data-rule="lower">One lowercase letter</li>
+              <li data-rule="digit">One number</li>
+              <li data-rule="special">One special character</li>
+            </ul>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;">
+            <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--slate); cursor: pointer; user-select: none; margin-bottom: 0;">
+              <input type="checkbox" id="liRemember" style="width: 15px; height: 15px; accent-color: var(--brass-bright); cursor: pointer; margin: 0; background: var(--paper-dark); border: 1px solid var(--line-dark);">
+              Remember me
+            </label>
+            <a href="404.html" style="font-size: 13px; color: var(--slate); text-decoration: underline;">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn btn-brass form-submit">Log In</button>
+        </form>
+
+        <p class="auth-switch">Don't have an account? <a href="signup.html">Sign up</a></p>
+
+        <div style="margin-top: 24px; border-top: 1px solid var(--line); padding-top: 20px; text-align: center;">
+          <div style="font-size: 11px; font-family: 'IBM Plex Mono', monospace; color: var(--slate); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 16px;">Or sign in with</div>
+          <div style="display: flex; gap: 12px; justify-content: center;">
+            <a href="404.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1; padding: 10px 16px; border: 1px solid var(--line-dark); background: rgba(255,255,255,0.02); border-radius: 6px; font-size: 13.5px; color: var(--ink); font-weight: 500; transition: all 0.2s;" onmouseover="this.style.borderColor='var(--brass)'; this.style.background='rgba(255,255,255,0.05)';" onmouseout="this.style.borderColor='var(--line-dark)'; this.style.background='rgba(255,255,255,0.02)';">
+              <svg viewBox="0 0 24 24" width="16" height="16" style="flex-shrink: 0;"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/></svg>
+              Google
+            </a>
+            <a href="404.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1; padding: 10px 16px; border: 1px solid var(--line-dark); background: rgba(255,255,255,0.02); border-radius: 6px; font-size: 13.5px; color: var(--ink); font-weight: 500; transition: all 0.2s;" onmouseover="this.style.borderColor='var(--brass)'; this.style.background='rgba(255,255,255,0.05)';" onmouseout="this.style.borderColor='var(--line-dark)'; this.style.background='rgba(255,255,255,0.02)';">
+              <svg viewBox="0 0 23 23" width="16" height="16" style="flex-shrink: 0;"><path d="M0 0h11v11H0z" fill="#f25022"/><path d="M12 0h11v11H12z" fill="#7fba00"/><path d="M0 12h11v11H0z" fill="#00a4ef"/><path d="M12 12h11v11H12z" fill="#ffb900"/></svg>
+              Microsoft
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+
+<script>
+  function goBack() {
+    if (document.referrer && document.referrer !== window.location.href) {
+      history.back();
+    } else {
+      window.location.href = 'index.html';
+    }
+  }
+</script>
+<script src="validation.js"></script>
+<script>
+  // Handle Remember Me credentials load on DOM ready
+  document.addEventListener("DOMContentLoaded", () => {
+    const remembered = localStorage.getItem("meridian_remembered") === "true";
+    if (remembered) {
+      const email = localStorage.getItem("meridian_remembered_email");
+      const role = localStorage.getItem("meridian_remembered_role");
+      if (email) document.getElementById("liEmail").value = email;
+      if (role) document.getElementById("liRole").value = role;
+      const rememberCheckbox = document.getElementById("liRemember");
+      if (rememberCheckbox) rememberCheckbox.checked = true;
+    }
+  });
+
+  bindForm(document.getElementById("loginForm"), () => {
+    const banner = document.querySelector(".form-banner");
+    const role = document.getElementById("liRole").value;
+    const email = document.getElementById("liEmail").value.trim().toLowerCase();
+    const password = document.getElementById("liPassword").value;
+    const rememberMe = document.getElementById("liRemember").checked;
+
+    const users = JSON.parse(localStorage.getItem("meridian_users") || "[]");
+    const foundUser = users.find(u => u.email.toLowerCase() === email);
+
+    if (foundUser) {
+      if (foundUser.password !== password) {
+        banner.textContent = "Incorrect password for this registered email.";
+        banner.classList.remove("success");
+        banner.classList.add("error", "show");
+        return;
+      }
+      if (foundUser.role !== role) {
+        banner.textContent = "Selected role does not match registered account role.";
+        banner.classList.remove("success");
+        banner.classList.add("error", "show");
+        return;
+      }
+      localStorage.setItem("meridian_session", "active");
+      localStorage.setItem("meridian_role", foundUser.role);
+      localStorage.setItem("meridian_name", foundUser.name);
+      localStorage.setItem("meridian_email", foundUser.email);
+    } else {
+      localStorage.setItem("meridian_session", "active");
+      localStorage.setItem("meridian_role", role);
+      localStorage.setItem("meridian_email", email);
+
+      let defaultName = "Sarah Miller";
+      if (role === "consultant") defaultName = "Elena Rodriguez";
+      if (role === "admin") defaultName = "Alexander Thorne";
+      localStorage.setItem("meridian_name", defaultName);
+    }
+
+    // Save or clear Remember Me status
+    if (rememberMe) {
+      localStorage.setItem("meridian_remembered_email", email);
+      localStorage.setItem("meridian_remembered_role", role);
+      localStorage.setItem("meridian_remembered", "true");
+    } else {
+      localStorage.removeItem("meridian_remembered_email");
+      localStorage.removeItem("meridian_remembered_role");
+      localStorage.removeItem("meridian_remembered");
+    }
+
+    banner.textContent = "Logging in…";
+    banner.classList.remove("error");
+    banner.classList.add("success", "show");
+    setTimeout(() => { window.location.href = "dashboard.html"; }, 900);
+  });
+</script>
+
+<script src="cursor.js"></script>
+<script>
+    const els = document.querySelectorAll('.reveal');
+    let delayCounter = 0;
+    let resetTimer = null;
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ 
+        if(e.isIntersecting){ 
+          const delay = delayCounter * 150;
+          e.target.style.transitionDelay = '0ms';
+          setTimeout(() => {
+            e.target.classList.add('in'); 
+          }, delay);
+          io.unobserve(e.target);
+          delayCounter++;
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => { delayCounter = 0; }, 100);
+        } 
+      });
+    },{threshold:0.15});
+    els.forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
